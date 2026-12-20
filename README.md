@@ -6,9 +6,9 @@ Emergency Response System for a supervised pilot. The three Android clients work
 
 | Signed debug APK | Android | Package | Role |
 | --- | --- | --- | --- |
-| [Citizen Classic v4](https://github.com/shivamani-code/ERS-V2/raw/refs/heads/main/apks/ERS-Citizen-Classic-v4-Cloud.apk) | 7+ | `com.example.myapplication.classic` | Register, share manually or opt in to automatic location requests |
-| [Gateway v5](https://github.com/shivamani-code/ERS-V2/raw/refs/heads/main/apks/ERS-Gateway-v5-Cloud.apk) | 10+ | `com.example.myapplication2.startupcheck` | Send incoming call events from an approved phone |
-| [Driver v3](https://github.com/shivamani-code/ERS-V2/raw/refs/heads/main/apks/ERS-Driver-v3.apk) | 8+ | `org.ers.driver.test` | Pair, go online, review offers, navigate, arrive and complete |
+| [ERS Care v5](apks/ERS-Care-v5.apk) | 7+ | `com.example.myapplication.classic` | Register, share manually or opt in to automatic location requests |
+| [ERS Relay v6](apks/ERS-Relay-v6.apk) | 10+ | `com.example.myapplication2.startupcheck` | Send incoming call events from an approved phone |
+| [ERS Drive v4](apks/ERS-Drive-v4.apk) | 8+ | `org.ers.driver.test` | Pair, go online, review offers, navigate, arrive and complete |
 
 [APK folder](apks/) · [SHA-256 checksums](apks/SHA256SUMS.txt)
 

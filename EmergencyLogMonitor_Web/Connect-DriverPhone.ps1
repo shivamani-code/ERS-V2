@@ -2,7 +2,7 @@ param([string]$Serial, [switch]$ListOnly)
 $ErrorActionPreference='Stop'
 $port=4320
 $package='org.ers.driver.test'
-$app='ERS Driver'
+$app='ERS Drive'
 $panel='Open ERS Admin.cmd'
 $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 if (!(Test-Path $adb)) {$adb=(Get-Command adb.exe).Source}
@@ -20,7 +20,7 @@ $routes=& $adb -s $target reverse --list
 if ($routes -match " tcp:$port (?!tcp:$port$)"){throw 'The phone port is already used. Existing connection left untouched.'}
 try {$available=Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$port/" -TimeoutSec 3 -MaximumRedirection 0}
 catch {throw "Start $panel first."}
-if($available.StatusCode -ne 200 -or $available.Content -notmatch 'ERS Driver'){throw "Check the driver service, then run $panel."}
+if($available.StatusCode -ne 200 -or $available.Content -notmatch 'ERS Drive(r)?<'){throw "Check the driver service, then run $panel."}
 if (!($routes -match " tcp:$port tcp:$port$")){
     & $adb -s $target reverse --no-rebind "tcp:$port" "tcp:$port"
     if ($LASTEXITCODE -ne 0){throw 'Could not connect driver port.'}

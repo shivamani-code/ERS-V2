@@ -18,9 +18,9 @@ local.properties
 *.pem
 *.aab
 *.apk
-!/apks/ERS-Citizen-Classic-v4-Cloud.apk
-!/apks/ERS-Gateway-v5-Cloud.apk
-!/apks/ERS-Driver-v3.apk
+!/apks/ERS-Care-v5.apk
+!/apks/ERS-Relay-v6.apk
+!/apks/ERS-Drive-v4.apk
 *serviceAccount*.json
 *service-account*.json
 *firebase-adminsdk*.json

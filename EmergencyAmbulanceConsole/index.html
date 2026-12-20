@@ -1,17 +1,39 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
-<title>ERS Driver</title><link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/driver.css"><script src="/leaflet.js" defer></script><script src="/streetmap.js" defer></script><script src="/driver.js" defer></script></head>
+<title>ERS Drive</title><link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/driver.css"><script src="/leaflet.js" defer></script><script src="/streetmap.js" defer></script><script src="/driver.js" defer></script></head>
 <body><main>
-<header><b><i>✚</i> ERS Driver</b><span id="mode">LOCAL</span></header>
+<header><b><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#102958"/><g transform="translate(-15 -15) scale(1.28)">    <path d="M26,62V42Q26,38 30,38H57V45H69L80,56V65H26Z" fill="#FFFFFF" />
+    <path d="M62,49H67L74,57H62Z" fill="#102958" />
+    <path d="M27,58H56V62H27Z M41,35V31H50V35Z" fill="#FFB24F" />
+    <path d="M34,50H39L42,44L46,55L49,50H53" fill="none" stroke="#102958" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M30,65a8,8 0,1 0,16,0a8,8 0,1 0,-16,0" fill="#102958" />
+    <path d="M33,65a5,5 0,1 0,10,0a5,5 0,1 0,-10,0" fill="#FFFFFF" />
+    <path d="M60,65a8,8 0,1 0,16,0a8,8 0,1 0,-16,0" fill="#102958" />
+    <path d="M63,65a5,5 0,1 0,10,0a5,5 0,1 0,-10,0" fill="#FFFFFF" />
+</g></svg>ERS Drive</b><span id="mode">LOCAL</span></header>
 <section id="pair">
-<svg viewBox="0 0 330 160" role="img" aria-label="Ambulance on the road">
-<circle cx="242" cy="67" r="61" fill="#b3efce"/><path d="M0 136H330M8 145H95M210 145H301" stroke="#679083" stroke-width="2"/>
-<g fill="#effaf3" stroke="#123f36" stroke-width="4" stroke-linejoin="round"><path d="M30 124V38Q30 26 42 26H188V124Z"/><path d="M188 49H232L264 87L288 95V124H188Z"/><path d="M201 61H227L248 86H201Z" fill="#3a7469"/><path d="M185 26V15Q195 3 205 15V26Z" fill="#ff774f"/></g>
-<path d="M32 100H286V111H32Z" fill="#ff774f"/><path d="M97 42H115V59H132V77H115V93H97V77H80V59H97Z" fill="#176250"/>
-<g fill="#d9f5e8" stroke="#103a33" stroke-width="12"><circle cx="78" cy="121" r="15"/><circle cx="239" cy="121" r="15"/></g></svg>
-<div class="eyebrow">DEVICE SETUP</div><h1>Connect your ambulance</h1><p>Enter the one-time pairing code from your dispatch administrator.</p>
-<form><label for="code">Pairing code</label><input id="code" required autocomplete="off" autocapitalize="none" maxlength="128" spellcheck="false"><button>Connect unit</button></form>
+<svg class="scene" viewBox="0 0 340 166" role="img" aria-label="Ambulance on a city street at dusk">
+<rect width="340" height="166" fill="#102958"/>
+<circle cx="234" cy="84" r="112" fill="#153772"/><circle cx="234" cy="84" r="83" fill="#1e478c"/><circle cx="234" cy="84" r="58" fill="#ffb24f"/>
+<path fill="#24539c" d="M0 129V60H22V79H47V52H64V25H85V74H111V93H215V62H241V79H266V54H282V32H296V76H310V55H340V132Z"/>
+<path stroke="#9bbdec" stroke-width="3" stroke-dasharray="5 5" d="M68 36h16M68 44h16M68 52h16M286 44h8M286 52h8M286 60h8M3 69h16M313 67h28M313 76h28"/>
+<path fill="#091f48" d="M0 123H340V166H0Z"/>
+<path stroke="#4c79b4" stroke-width="2" stroke-linecap="round" d="M8 139H62M264 139h76M148 152h64M25 152h29M17 99h31M28 107h18"/>
+<g stroke="#0b234c" stroke-width="3.5" stroke-linejoin="round">
+<path fill="#fafcff" d="M58 124V63Q58 52 68 52H199V68H235L259 95L279 102V124Z"/>
+<path d="M199 68V124M208 75h23l17 20h-40Z" fill="#4679ba"/>
+<path d="M166 52V42Q166 39 170 39H182Q186 39 186 42V52Z" fill="#ff9251"/>
+</g>
+<path d="M161 33l-6-6m21 2v-9m15 13 6-6" stroke="#ffbe60" stroke-width="3" stroke-linecap="round"/>
+<path fill="#fe9646" d="M60 103h137v10H60zM201 103h63v10h-63z"/>
+<path fill="none" stroke="#1554b2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M103 81h15l6-13 9 26 7-13h14"/>
+<g fill="#b6d3ff" stroke="#081c3f" stroke-width="10"><circle cx="98" cy="124" r="14"/><circle cx="235" cy="124" r="14"/></g>
+</svg>
+<div class="setup">
+<div class="eyebrow">AMBULANCE DRIVER</div><h1>Pair your unit</h1><p>Enter the 12-character code from your dispatcher. It expires in five minutes.</p>
+<form><label for="code">Pairing code</label><input id="code" placeholder="Enter code" required autocomplete="off" autocapitalize="characters" maxlength="128" spellcheck="false"><button>Connect unit</button></form>
+</div>
 </section>
 <section id="shift" hidden>
 <div class="row"><strong id="unit"></strong><span id="network"></span></div>

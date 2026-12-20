@@ -1,126 +1,43 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#EEEEEE">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="EMERGENCY DASHBOARD"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="#000000" />
-
-        <!-- User Profile Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:id="@+id/tvProfileName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Name: --" android:textStyle="bold" />
-                <TextView android:id="@+id/tvProfilePhone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Phone: --" android:layout_marginTop="4dp" />
-                <TextView android:id="@+id/tvDeviceId" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Token: --" android:textSize="10sp" android:layout_marginTop="8dp" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical">
-                    <Button android:id="@+id/btnCopyToken" style="@style/Widget.MaterialComponents.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="COPY TOKEN" />
-                    <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                    <Button android:id="@+id/btnLogout" style="@style/Widget.MaterialComponents.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Log out" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- System Status Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:id="@+id/tvGpsStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GPS: Ready" />
-                <TextView android:id="@+id/tvFirebaseStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Firebase: Connected" />
-                <Button android:id="@+id/btnAuto" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enable automatic sharing" />
-                <TextView android:id="@+id/tvSharingStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sharing: OFF" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Diagnostic Tests Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MANUAL DIAGNOSTICS" android:textStyle="bold" android:textSize="12sp" />
-                <Button android:id="@+id/btnTestFirestore" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="1. TEST FIRESTORE" />
-                <Button android:id="@+id/btnTestGpsOnly" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="2. TEST GPS ONLY" />
-                <Button android:id="@+id/btnTestCombined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="3. SEND LIVE LOCATION" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Last Upload Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView android:id="@+id/tvLastLoc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Last Location: --" />
-                <TextView android:id="@+id/tvLastTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Last Upload: --" android:textSize="12sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Console Log -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="8dp"
-            app:cardBackgroundColor="#000000">
-            <TextView
-                android:id="@+id/tvDebugLog"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:text="System Initialized..."
-                android:textColor="#00FF00"
-                android:textSize="11sp"
-                android:fontFamily="monospace" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <Button
-            android:id="@+id/btnRefresh"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="REFRESH DASHBOARD" />
-
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true" android:fillViewport="true" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginBottom="18dp">
+            <ImageView android:layout_width="42dp" android:layout_height="42dp" android:src="@drawable/ers_badge" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="ERS Care" android:textSize="21sp" android:textStyle="bold" android:textColor="#12233A"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CITIZEN" android:textSize="11sp" android:letterSpacing="0.09" android:textColor="@color/accent" android:fontFamily="sans-serif-medium"/>
+        </LinearLayout>
+        <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/deep" app:cardCornerRadius="23dp" app:cardElevation="0dp">
+            <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/skyline" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="144dp" android:paddingStart="19dp" android:paddingEnd="100dp" android:paddingTop="20dp" android:paddingBottom="38dp" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" android:letterSpacing="-0.02" android:text="My\nlocation"/>
+        </androidx.cardview.widget.CardView>
+        <LinearLayout style="@style/Panel">
+            <TextView style="@style/Kicker" android:text="LOCATION SHARING" />
+            <TextView android:id="@+id/tvSharingStatus" style="@style/Heading" android:text="Automatic sharing is off" android:accessibilityLiveRegion="polite"/>
+            <TextView style="@style/BodyCopy" android:text="When enabled, each new ERS request can send one location, even with the app closed." />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnAuto" style="@style/Primary" android:text="Enable automatic sharing" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnTestCombined" style="@style/Secondary" android:text="Send my location once" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <TextView style="@style/Kicker" android:text="LAST UPLOAD" />
+            <TextView android:id="@+id/tvLastLoc" style="@style/Subhead" android:text="No location shared yet" />
+            <TextView android:id="@+id/tvLastTime" style="@style/BodyCopy" android:text="" />
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <TextView style="@style/Kicker" android:text="MY PROFILE" />
+            <TextView android:id="@+id/tvProfileName" style="@style/Subhead" android:text="" />
+            <TextView android:id="@+id/tvProfilePhone" style="@style/BodyCopy" android:text="" />
+            <TextView android:id="@+id/tvDeviceId" style="@style/BodyCopy" android:text="" android:textSize="13sp"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCopyToken" style="@style/Secondary" android:text="Copy device token" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnLogout" style="@style/Secondary" android:text="Log out" android:textColor="#A82F41" app:backgroundTint="#FDECEF"/>
+        </LinearLayout>
+        <LinearLayout style="@style/Panel">
+            <TextView style="@style/Kicker" android:text="CONNECTION CHECKS" />
+            <TextView android:id="@+id/tvFirebaseStatus" style="@style/Subhead" android:text="Checking Firebase…" />
+            <TextView android:id="@+id/tvGpsStatus" style="@style/BodyCopy" android:text="Test your GPS without uploading a location." />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnTestGpsOnly" style="@style/Secondary" android:text="Check GPS" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnTestFirestore" style="@style/Secondary" android:text="Check Firebase" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnRefresh" style="@style/Secondary" android:text="Refresh status" />
+            <TextView style="@style/Subhead" android:text="Recent activity" />
+            <TextView android:id="@+id/tvDebugLog" style="@style/BodyCopy" android:text="" android:textSize="13sp" android:fontFamily="monospace"/>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

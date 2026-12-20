@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:allowBackup="false" android:usesCleartextTraffic="false"
-        android:icon="@mipmap/ic_launcher" android:label="ERS Original Gateway" android:theme="@style/Theme.MyApplication2">
+        android:icon="@mipmap/ers_icon" android:label="@string/app_name" android:theme="@style/Theme.MyApplication2">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

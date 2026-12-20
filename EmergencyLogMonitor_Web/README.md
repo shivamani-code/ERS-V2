@@ -16,7 +16,7 @@ Run **Open ERS Admin.cmd** in this folder. Use the same launcher to reopen a loc
 
 **Trace call** and **Trace trip** open the matching case under **Records → Activity**. **Clear filter** restores the complete event list. The Gateway and Citizen apps supply events, so their most recent activity cannot establish that a phone is currently reachable. A **Connected** driver has checked in within 15 seconds. A paired phone can remain offline until its driver starts a shift. **Locate unit** appears only with a current position. The operator cannot start the phone's GPS from this dashboard.
 - These launchers read existing Firebase records. The separate call processor on port 4318 stays off unless started independently. It can trigger real location requests. Never start it to view history. The process check is only an indication of availability.
-- For a paired phone use **ERS-Driver-v3.apk** and **Connect Driver Phone.cmd**. Only the driver port is forwarded. Pair from **Fleet** after confirming the unit. Keep the phone connected to the laptop.
+- For a paired phone use **ERS-Drive-v4.apk** and **Connect Driver Phone.cmd**. Only the driver port is forwarded. Pair from **Fleet** after confirming the unit. Keep the phone connected to the laptop.
 
 ## Sources and limits
 

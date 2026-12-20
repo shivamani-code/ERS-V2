@@ -1,6 +1,6 @@
-# ERS Citizen Classic
+# ERS Care
 
-Android user app, version code 4. Open EmergencyLocationApp in Android Studio. Use JDK 21 and Android SDK 36.1. Run the commands below from this directory on Windows.
+Android user app, version code 5. Open EmergencyLocationApp in Android Studio. Use JDK 21 and Android SDK 36.1. Run the commands below from this directory on Windows.
 
 ## Cloud build
 

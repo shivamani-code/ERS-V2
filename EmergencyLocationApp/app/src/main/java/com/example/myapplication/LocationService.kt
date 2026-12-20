@@ -38,7 +38,7 @@ class LocationService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("ERS Citizen • Location sharing")
+            .setContentTitle("ERS Care • Location sharing")
             .setContentText(message).setOngoing(true)
             .addAction(android.R.drawable.ic_delete, "Stop sharing", stop).build()
     }

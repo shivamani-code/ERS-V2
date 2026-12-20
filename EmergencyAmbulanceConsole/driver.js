@@ -40,7 +40,7 @@ function send(action,extra={}){
       const newOffer=next.job?.state==='offered'&&next.job?.expires!==state?.job?.expires;
       state=next;connected=true;lastPoll=Date.now();
       if(!pairedBefore&&state.practice)el('station').value=localStorage.getItem(key+'.station')||'0';
-      document.title=next.job?.state==='offered'?'New request · ERS Driver':'ERS Driver · '+next.unit;
+      document.title=next.job?.state==='offered'?'New request · ERS Drive':'ERS Drive · '+next.unit;
       if(newOffer)el('card').scrollIntoView({block:'nearest'});
       notice();
     }catch(err){

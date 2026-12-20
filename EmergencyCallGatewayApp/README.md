@@ -1,6 +1,6 @@
-# ERS Gateway
+# ERS Relay
 
-The supplied v5 cloud APK uses Firebase Anonymous Authentication and Firestore directly. It requires Android 10 or newer and a device that supports the Android call screening role.
+The supplied v6 cloud APK uses Firebase Anonymous Authentication and Firestore directly. It requires Android 10 or newer and a device that supports the Android call screening role.
 
 1. Open the app on an authorized dedicated Gateway phone. Confirm the displayed device ID with the administrator.
 2. Follow [Gateway approval](../firebase/README.md) to enable this device. There is no shared Gateway password.

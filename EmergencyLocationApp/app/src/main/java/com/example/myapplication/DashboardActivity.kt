@@ -75,7 +75,7 @@ class DashboardActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnTestCombined).isEnabled = true
         LocationService.automatic.observe(this) { enabled ->
             toggle.text = if (enabled) "Stop automatic sharing" else "Enable automatic sharing"
-            tvSharingStatus.text = if (enabled) "Automatic sharing: ON" else "Automatic sharing: OFF"
+            tvSharingStatus.text = if (enabled) "Auto sharing is on" else "Auto sharing is off"
         }
         LocationService.status.observe(this) { if (it.isNotEmpty()) addDebugLog(it) }
         toggle.setOnClickListener {
@@ -144,28 +144,28 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun runGpsOnlyTest() {
-        addDebugLog("TEST 2: GET GPS TEST")
+        addDebugLog("Checking GPS")
         gpsTest?.stopUpdates()
         val gpsHelper = GPSHelper(this)
         gpsTest = gpsHelper
 
         gpsHelper.requestSingleAccurateLocation(
             onLocationReceived = { location ->
-                addDebugLog("GPS SUCCESS: Lat=%.4f, Acc=%.1fm".format(location.latitude, location.accuracy))
+                addDebugLog("GPS fix received. Latitude %.4f, accuracy %.1f m".format(location.latitude, location.accuracy))
                 gpsHelper.stopUpdates()
             },
             onError = { error ->
-                addDebugLog("GPS FAILED: $error")
+                addDebugLog("GPS unavailable: $error")
             }
         )
     }
 
     private fun runFirestoreOnlyTest() {
-        addLog("TEST 1: SEND FIRESTORE TEST")
+        addLog("Checking Firebase")
         db.collection("users").document(prefs.getUserId()).collection("diagnostics")
             .add(mapOf("timestamp" to com.google.firebase.firestore.FieldValue.serverTimestamp()))
-            .addOnSuccessListener { addLog("UPLOAD SUCCESS: Firestore test") }
-            .addOnFailureListener { addLog("UPLOAD FAILED: ${it.message}") }
+            .addOnSuccessListener { addLog("Firebase check passed") }
+            .addOnFailureListener { addLog("Firebase check failed: ${it.message}") }
     }
 
     private var requestedAction: String? = null
@@ -203,8 +203,8 @@ class DashboardActivity : AppCompatActivity() {
     private fun addLog(msg: String) = addDebugLog(msg)
 
     private fun setupStaticData() {
-        tvName.text = "Name: ${prefs.getUserName()}"
-        tvPhone.text = "Phone: ${prefs.getUserPhone()}"
+        tvName.text = prefs.getUserName()
+        tvPhone.text = prefs.getUserPhone()
         tvDeviceId.text = "Token: ${prefs.getDeviceToken()}"
     }
 
@@ -231,10 +231,10 @@ class DashboardActivity : AppCompatActivity() {
                         val acc = (lastLoc["accuracy"] as? Number)?.toFloat() ?: 0.0f
                         val time = lastLoc["time"] as? com.google.firebase.Timestamp
 
-                        tvLastLoc.text = "Lat: %.6f\nLng: %.6f\nAcc: %.1f m".format(lat, lng, acc)
+                        tvLastLoc.text = "%.6f, %.6f\nAccuracy %.1f m".format(lat, lng, acc)
 
                         time?.let {
-                            val sdf = SimpleDateFormat("HH:mm:ss dd/MM", Locale.getDefault())
+                            val sdf = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
                             tvLastTime.text = "Time: ${sdf.format(it.toDate())}"
                         }
                     }

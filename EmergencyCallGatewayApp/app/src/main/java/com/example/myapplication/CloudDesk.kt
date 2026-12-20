@@ -44,18 +44,23 @@ class CloudDesk(private val a: MainActivity) : DefaultLifecycleObserver {
     }
     private fun held() = role.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && role.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
     private fun hasContacts() = a.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-    private fun label(value:String) = root.addView(TextView(a).apply {
-        text = value
-        gravity = android.view.Gravity.CENTER
-        setPadding(10,14,10,14)
-    })
-    private fun button(title:String, click:()->Unit) = root.addView(Button(a).apply {
-        text = title
-        setOnClickListener { click() }
-    })
+    private fun label(value: String) {
+        val row = a.layoutInflater.inflate(R.layout.relay_detail, root, false) as TextView
+        row.text = value
+        root.visibility = android.view.View.VISIBLE
+        root.addView(row)
+    }
+    private fun button(title: String, click: () -> Unit) {
+        val action = a.layoutInflater.inflate(R.layout.relay_action, root, false) as Button
+        action.text = title
+        action.setOnClickListener { click() }
+        root.visibility = android.view.View.VISIBLE
+        root.addView(action)
+    }
     private fun reset(message:String) {
         a.setContentView(R.layout.activity_main)
         state.text = message
+        root.visibility = android.view.View.GONE
         start.isEnabled = false
         stop.isEnabled = false
     }
@@ -118,8 +123,16 @@ class CloudDesk(private val a: MainActivity) : DefaultLifecycleObserver {
         val uid = auth.uid ?: return
         if (!held()) deactivate()
         val running = prefs.getString(operatorKey(),null) == uid
-        reset(if (running) "Status: Running" else "Status: Stopped")
+        reset(when {
+            running -> "Monitoring is on"
+            !role.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) -> "Call screening unavailable"
+            else -> "Monitoring is off"
+        })
+        start.visibility = if (running) android.view.View.GONE else android.view.View.VISIBLE
+        stop.visibility = if (running) android.view.View.VISIBLE else android.view.View.GONE
+        if (running) state.setTextColor(android.graphics.Color.parseColor("#00735C"))
         start.isEnabled = !running && role.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)
+        if (!start.isEnabled) start.visibility = android.view.View.GONE
         stop.isEnabled = running
         start.setOnClickListener {
             AlertDialog.Builder(a).setTitle("Start monitoring this gateway?")
