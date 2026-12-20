@@ -1,0 +1,12 @@
+<dialog id="access" aria-labelledby="accessTitle">
+  <form id="accessForm" method="dialog">
+    <small>ERS ADMIN</small>
+    <h2 id="accessTitle">Sign in to dispatch</h2>
+    <p>Test deployment. Use fictional data only. Pairings can reset when the service restarts.</p>
+    <label for="adminAccess">Administrator access key</label>
+    <input type="password" id="adminAccess" required autocomplete="current-password" maxlength="64" pattern="[a-f0-9]{64}">
+    <p id="accessError" role="alert"></p>
+    <button type="submit">Unlock dashboard</button>
+    <a href="/drive/">Open ERS Drive</a>
+  </form>
+</dialog>

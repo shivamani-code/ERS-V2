@@ -29,3 +29,6 @@ google-services*.json
 EmergencyCallGatewayApp/app/src/cloud/res/values/firebase.xml
 .DS_Store
 Thumbs.db
+
+/dist/
+/.vercel/

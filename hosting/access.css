@@ -1,0 +1,11 @@
+#access{max-width:410px;border-radius:22px;padding:30px}
+#access::backdrop{background:#0a2139e8;backdrop-filter:blur(5px)}
+#access small{color:#126757;letter-spacing:2px;font-weight:750}
+#access h2{font-size:25px;margin:12px 0}
+#access label{display:block;font-weight:650}
+#access input{width:100%;margin:8px 0;padding:12px;height:46px}
+#access button,#access a{display:block;text-align:center;width:100%;padding:13px;border-radius:12px}
+#access button{background:#086955;color:#fff}
+#access a{color:#075f50;margin-top:8px}
+#accessError{color:#a52e20}
+#accessError:empty{display:none}
