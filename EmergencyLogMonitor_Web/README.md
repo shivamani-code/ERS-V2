@@ -1,6 +1,10 @@
 # ERS Operations
 
-## View the existing Firebase project
+## Hosted pilot
+
+Open [ERS Admin](https://ers-v2.vercel.app/) for the hosted panel. The Render dispatch service stores pilot fleet and trip state in Firestore. The free service can sleep and miss calls. Use fictional data for supervised testing. See the [hosting guide](../hosting/README.md).
+
+## View the existing Firebase project locally
 
 Run **Open ERS Admin.cmd** in this folder. Use the same launcher to reopen a locked panel. The Windows user must have the existing ERS cloud sign-in. For a new checkout install Node 24 and run `npm ci` here and in `../EmergencyBackend`. The admin and driver ports are 4319 and 4320 on loopback. The browser launch URL grants admin access. Keep it private.
 
@@ -23,7 +27,7 @@ Run **Open ERS Admin.cmd** in this folder. Use the same launcher to reopen a loc
 - Firestore subscriptions use project `emergency-response-11a1c`. They read up to 250 timestamped incoming calls, 500 timestamped requests and 500 timestamped legacy locations. They also include up to 500 profiles, 500 private uploads, 100 Gateway devices and 100 connection tests, ordered by document path. The latter sets may omit recent records at the limit. Counts apply to the loaded window. References are shortened hashes. The admin panel performs no Firestore writes.
 - An incoming pickup requires a recent listener check, healthy feed, complete matching profile, completed non-test request, and matching private upload or last_location. The call, request and position must be in order within two minutes of receipt. Historical pins cannot trigger work. Caller identity and coordinates are self-reported. Verify them independently before dispatch.
 - Local admin access is tied to the Windows account and browser tab. Lock each tab individually when leaving the console. Protect the admin key, browser session and files under %LOCALAPPDATA%\ERS-demo-runtime.
-- Fleet and dispatch use SQLite under %LOCALAPPDATA%\ERS-demo-runtime\operations. This is a single-process, single-operator design. Use a protected Windows account and disk. Active coordinates are stored locally. Closing a job removes pickup coordinates from the current state. Terminal jobs age out after 24 hours from creation. The latest 300 dispatch events are retained.
+- The local launcher uses SQLite under %LOCALAPPDATA%\ERS-demo-runtime\operations. This is a single-process, single-operator design. Use a protected Windows account and disk. Active coordinates are stored locally. Closing a job removes pickup coordinates from the current state. Terminal jobs age out after 24 hours from creation. The latest 300 dispatch events are retained.
 - The map uses Leaflet and a bundled [Hyderabad street snapshot](MAPS.md). Enabling optional online street detail shares the visible map area and IP with the tile provider. Lines indicate direct distance. No road route or traffic estimate is calculated.
 
 ## Isolated checks

@@ -34,11 +34,10 @@ flowchart LR
     F -->|Fresh call| E[Emergency backend]
     E -->|Matched request| F
     F -->|Pending request| C
-    F -->|Linked records| D[Dispatch backend]
+    F <-->|Linked records and hosted dispatch state| D[Dispatch backend]
     E -->|Listener health| D
     D <-->|Review and offer| A[Admin panel]
     D <-->|Pairing, availability and trips| R[Driver]
-    D <--> S[(Local SQLite)]
 ```
 
 | Directory | Contents |
@@ -56,13 +55,13 @@ Keep these directories together. The Driver build bundles Leaflet and [252 Hyder
 
 Open [ERS Admin](https://ers-v2.vercel.app/) and confirm Firebase and listener health under System. Keep the panel open while testing. Free hosting may sleep and miss calls.
 
-Install Drive v5 and pair the device under Fleet. Choose Go online only with permission to share the driver position. The browser driver at /drive/ is optional. Register Citizen and approve the intended Gateway as described in their guides. Location sharing and monitoring require consent.
+Install Drive v5 and pair the device under Fleet. Choose Go online only with permission to share the driver position. The [browser driver](https://ers-v2.vercel.app/drive/) is optional. Register Citizen and approve the intended Gateway as described in their guides. Location sharing and monitoring require consent.
 
 The local launcher has separate dispatch storage. Avoid running a second listener alongside the hosted one. See [hosting](hosting/README.md).
 
 Fresh, uniquely matched calls can request a location. Dispatch requires a fresh, completed, linked upload. The operator confirms an offer. Driver ranking uses straight-line distance. A driver receives pickup coordinates after accepting.
 
-**Operational limits** — Phone numbers are self-reported without OTP. This pilot uses one local operator and foreground driver updates. It has no background push guarantee, road ETA or high availability. Do not rely on it for emergency response.
+**Operational limits** — Phone numbers are self-reported without OTP. The hosted pilot uses a single dispatch instance and foreground driver updates. Its free service can sleep and miss calls. It has no background push guarantee, road ETA or high availability. Do not rely on it for emergency response.
 
 ## Rebuild and verify
 
