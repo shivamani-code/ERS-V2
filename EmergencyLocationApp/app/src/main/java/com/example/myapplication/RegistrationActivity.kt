@@ -64,7 +64,7 @@ class RegistrationActivity : AppCompatActivity() {
     }
 
     private fun performRegistration(name: String, phone: String, userId: String) {
-        val deviceToken = if (com.google.firebase.FirebaseApp.getInstance().options.projectId == "demo-ers-no-otp") prefs.generateUniqueId() else userId
+        val deviceToken = userId
         FirestoreHelper.registerUser(
             userId = userId,
             token = deviceToken,

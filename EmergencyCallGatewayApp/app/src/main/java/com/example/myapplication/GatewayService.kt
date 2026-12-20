@@ -15,9 +15,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import org.ers.shared.ApiFailure
-import org.ers.shared.ErsClient
-import org.json.JSONObject
 import java.io.IOException
 import java.security.KeyStore
 import java.util.UUID
@@ -28,7 +25,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-internal fun operatorKey() = if (BuildConfig.BUILD_TYPE == "cloud") "cloud_operator" else "operator"
+internal fun operatorKey() = "cloud_operator"
 
 internal fun canDeliverCall(occurredAt: Long, now: Long) =
     occurredAt >= now - 15 * 60_000 && occurredAt <= now + 10_000
@@ -39,7 +36,7 @@ class GatewayService : CallScreeningService() {
         // Respond before any encryption, disk I/O or network scheduling.
         respondToCall(details, CallResponse.Builder().build())
         val operator = preferences(this).getString(operatorKey(), null) ?: return
-        if (BuildConfig.BUILD_TYPE == "cloud") CloudDesk.report(this, "Incoming call detected")
+        CloudDesk.report(this, "Incoming call detected")
         val occurredAt = details.creationTimeMillis.takeIf { it > 0 } ?: System.currentTimeMillis()
         val number = details.handle?.takeIf { it.scheme == "tel" }?.schemeSpecificPart?.take(40)
         enqueueGatewayEvent(this,operator,occurredAt,number,false)
@@ -67,20 +64,12 @@ class GatewayDelivery(context: Context, parameters: WorkerParameters) : Worker(c
         val operator = inputData.getString("operator") ?: return Result.failure()
         val id = inputData.getString("eventId") ?: return Result.failure()
         val occurredAt = inputData.getLong("occurredAt", 0)
-        val test = BuildConfig.BUILD_TYPE == "cloud" && inputData.getBoolean("test",false)
+        val test = inputData.getBoolean("test",false)
         if (!canDeliverCall(occurredAt, System.currentTimeMillis()) ||
             (!test && preferences(applicationContext).getString(operatorKey(), null) != operator)) return Result.failure()
         return try {
             val caller = CallerSeal.open(inputData.getString("sealedCaller") ?: return Result.failure())
-            if (BuildConfig.BUILD_TYPE == "cloud") {
-                return CloudDesk.deliver(applicationContext, operator, id, occurredAt, caller, runAttemptCount, test)
-            }
-            val payload = JSONObject().put("eventId", id).put("occurredAt", occurredAt)
-                .put("phone", caller.ifBlank { null } ?: JSONObject.NULL)
-            ErsClient(applicationContext, config()).call("/gateway/calls", "POST", payload, operator)
-            Result.success()
-        } catch (failure: ApiFailure) {
-            if (failure.status == 429 || failure.status in 500..599) Result.retry() else Result.failure()
+            CloudDesk.deliver(applicationContext, operator, id, occurredAt, caller, runAttemptCount, test)
         } catch (_: IOException) {
             Result.retry()
         } catch (_: TimeoutException) {

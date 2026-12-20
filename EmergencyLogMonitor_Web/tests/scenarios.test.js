@@ -2,9 +2,9 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
-const {chromium}=require('../EmergencyBackend/node_modules/playwright')
-const D=require('./dispatch'),P=require('./practice')
-const {create}=require('./operations')
+const {chromium}=require('../../EmergencyBackend/node_modules/playwright')
+const D=require('../dispatch'),P=require('./scenarios')
+const {create}=require('../operations')
 test('practice location consent, expiry and unknown caller',()=>{
   const s=D.fleet(),t=Date.now()
   const {id}=P.manage(s,{action:'register',site:0},t)
@@ -23,7 +23,7 @@ test('practice location consent, expiry and unknown caller',()=>{
 test('practice server, matching case, private offer, restart and completion',async ctx=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'ers-practice-'))
   const key=D.secret(),port=26319
-  const launch=()=>create({test:true,practice:true,root,key,port,source:()=>{throw Error('Cloud source must not run')}})
+  const launch=()=>create({test:true,practiceApi:P,root,key,port,source:()=>{throw Error('Cloud source must not run')}})
   let stop=launch()
   ctx.after(()=>{stop();fs.rmSync(root,{recursive:true,force:true})})
   const base='http://127.0.0.1:'+port

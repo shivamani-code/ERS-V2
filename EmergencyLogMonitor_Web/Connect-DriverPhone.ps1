@@ -1,9 +1,9 @@
-param([string]$Serial, [switch]$ListOnly, [switch]$Driver)
+param([string]$Serial, [switch]$ListOnly)
 $ErrorActionPreference='Stop'
-$port=if ($Driver){4320}else{16320}
-$package=if ($Driver){'org.ers.driver.test'}else{'org.ers.driver.practice'}
-$app=if ($Driver){'ERS Driver'}else{'ERS Driver Practice'}
-$panel=if ($Driver){'Open ERS Admin.cmd'}else{'Start ERS Practice.cmd'}
+$port=4320
+$package='org.ers.driver.test'
+$app='ERS Driver'
+$panel='Open ERS Admin.cmd'
 $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 if (!(Test-Path $adb)) {$adb=(Get-Command adb.exe).Source}
 $devices=@(& $adb devices -l | Where-Object {$_ -match '^\S+\s+device\s+'})

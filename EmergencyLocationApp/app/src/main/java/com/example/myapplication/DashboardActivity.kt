@@ -71,9 +71,8 @@ class DashboardActivity : AppCompatActivity() {
         }
         setupStaticData()
         val toggle = findViewById<MaterialButton>(R.id.btnAuto)
-        val local = com.google.firebase.FirebaseApp.getInstance().options.projectId == "demo-ers-no-otp"
-        toggle.isEnabled = !local
-        findViewById<MaterialButton>(R.id.btnTestCombined).isEnabled = !local
+        toggle.isEnabled = true
+        findViewById<MaterialButton>(R.id.btnTestCombined).isEnabled = true
         LocationService.automatic.observe(this) { enabled ->
             toggle.text = if (enabled) "Stop automatic sharing" else "Enable automatic sharing"
             tvSharingStatus.text = if (enabled) "Automatic sharing: ON" else "Automatic sharing: OFF"

@@ -43,7 +43,7 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
-            setGeolocationEnabled(BuildConfig.DISPATCH_PORT != 16320)
+            setGeolocationEnabled(BuildConfig.DISPATCH_PORT == 4320)
             cacheMode = WebSettings.LOAD_NO_CACHE
         }
         web.webViewClient = object : WebViewClient() {
@@ -84,7 +84,7 @@ class MainActivity : Activity() {
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(site:String, cb:GeolocationPermissions.Callback) {
-                if(BuildConfig.DISPATCH_PORT == 16320 || site.trimEnd('/')!=origin || pending!=null) { cb.invoke(site,false,false);return }
+                if(BuildConfig.DISPATCH_PORT != 4320 || site.trimEnd('/')!=origin || pending!=null) { cb.invoke(site,false,false);return }
                 if(hasLocation()) { cb.invoke(site,true,false);return }
                 pending=cb
                 requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION),42)

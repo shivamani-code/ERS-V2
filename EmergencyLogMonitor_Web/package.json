@@ -3,8 +3,7 @@
   "private": true,
   "scripts": {
     "start": "node operations.js",
-    "test": "node --test operations.test.js practice.test.js",
-    "practice": "node operations.js --practice"
+    "test": "node --test operations.test.js tests/scenarios.test.js"
   },
   "dependencies": {
     "leaflet": "^1.9.4"

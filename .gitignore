@@ -26,7 +26,6 @@ local.properties
 *firebase-adminsdk*.json
 *credentials*.json
 google-services*.json
-!EmergencyLocationApp/app/src/classic/google-services.json
 EmergencyCallGatewayApp/app/src/cloud/res/values/firebase.xml
 .DS_Store
 Thumbs.db

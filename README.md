@@ -1,6 +1,6 @@
 # ERS V2
 
-Emergency Response System for a supervised pilot. The three Android clients work with a Firebase call listener, an ambulance dispatch service and one admin panel. Start with **Practice** to try a complete trip using fictional records.
+Emergency Response System for a supervised pilot. The three Android clients work with a Firebase call listener, an ambulance dispatch service and one admin panel.
 
 ## Android downloads
 
@@ -14,22 +14,16 @@ Emergency Response System for a supervised pilot. The three Android clients work
 
 These are the saved development builds. Citizen and Gateway point to an existing Firebase project. Driver uses the local dispatch service through an authorized USB connection. Android requires the same signing certificate for in-place updates. Keep existing app data and resolve any certificate mismatch before updating.
 
-## Try a trip locally
+## Install dependencies
 
 Use Windows and Node.js 24 with npm. Run these commands in PowerShell at the repository root.
 
 ```powershell
 npm.cmd ci --prefix EmergencyBackend
 npm.cmd ci --prefix EmergencyLogMonitor_Web
-& '.\EmergencyLogMonitor_Web\Start ERS Practice.cmd'
 ```
 
-1. In **Fleet**, pair a fictional unit such as AMB-01. Open the browser driver and connect it with the temporary code.
-2. Select a practice station, then **Use practice position**. Keep both views open.
-3. In **Overview**, register a practice citizen, simulate a call and share the test location.
-4. Offer the pickup to the nearest unit. Accept in the driver view, mark arrival and complete the trip. Inspect **Records → Activity**.
-
-Practice uses separate local storage and ports 16319 and 16320. It requires no Firebase login, real call, phone or GPS. The supplied Driver APK connects to the regular service. For practice on a phone, build the separate practice variant described in the [Driver guide](EmergencyAmbulanceConsole/).
+Use the automated checks below to test a complete trip with fictional records.
 
 ## How the parts connect
 
@@ -49,8 +43,8 @@ flowchart LR
 
 | Directory | Contents |
 | --- | --- |
-| [EmergencyLocationApp](EmergencyLocationApp/) | Citizen Android source, cloud and local registration variants |
-| [EmergencyCallGatewayApp](EmergencyCallGatewayApp/) · [AndroidShared](AndroidShared/) | Gateway Android source and its shared Kotlin dependency |
+| [EmergencyLocationApp](EmergencyLocationApp/) | Citizen Android source, cloud registration and location sharing |
+| [EmergencyCallGatewayApp](EmergencyCallGatewayApp/) | Gateway Android source |
 | [EmergencyAmbulanceConsole](EmergencyAmbulanceConsole/) | Native Android host, driver UI and tests |
 | [EmergencyBackend](EmergencyBackend/) | Firestore listener and status endpoint on 4318 |
 | [EmergencyLogMonitor_Web](EmergencyLogMonitor_Web/) | Dispatch service, driver API on 4320 and integrated admin panel on 4319 |
@@ -78,13 +72,13 @@ Use JDK 21, Android SDK 36.1, Android build tools and the included Gradle wrappe
 .\EmergencyBackend\node_modules\.bin\playwright.cmd install chromium
 npm.cmd --prefix EmergencyLogMonitor_Web test
 node .\EmergencyAmbulanceConsole\tests\driver.cjs
-.\EmergencyLocationApp\gradlew.bat -p EmergencyLocationApp :app:assembleCloud :app:assembleClassic
+.\EmergencyLocationApp\gradlew.bat -p EmergencyLocationApp :app:assembleCloud
 .\EmergencyCallGatewayApp\gradlew.bat -p EmergencyCallGatewayApp :app:assembleCloud
-.\EmergencyAmbulanceConsole\gradlew.bat -p EmergencyAmbulanceConsole :app:assembleDebug :app:assemblePractice
+.\EmergencyAmbulanceConsole\gradlew.bat -p EmergencyAmbulanceConsole :app:assembleDebug
 .\EmergencyAmbulanceConsole\tests\Check-PackagedMaps.ps1
 .\apks\Verify.ps1
 ```
 
 The [Firebase guide](firebase/README.md) covers the emulator suites. Local debug signing and build metadata can change APK hashes. Verify the distributed files against the included checksums.
 
-Private signing keys, service credentials, admin URLs, pairing state, user records, coordinates and runtime databases are excluded. The two Firebase APKs carry Android client configuration. The source tree includes a synthetic client for local tests.
+Private signing keys, service credentials, admin URLs, pairing state, user records, coordinates and runtime databases are excluded. The two Firebase APKs carry Android client configuration.

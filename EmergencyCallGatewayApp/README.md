@@ -7,4 +7,4 @@ The supplied v5 cloud APK uses Firebase Anonymous Authentication and Firestore d
 3. To test delivery on an authorized project, **Send test call event** writes a marked event. The listener records it without requesting Citizen GPS. Use the emulator tests for a completely local check.
 4. Only start monitoring with explicit permission for that phone and line. Android controls the role and optional contact permission. Calls without a visible number cannot be matched. Stop monitoring when finished.
 
-Build from this folder with `./gradlew :app:assembleCloud` or `.\gradlew.bat :app:assembleCloud` after configuring Firebase. Keep the sibling AndroidShared folder. The legacy gatewayTest build targets a separate local development API and is outside the cloud flow.
+Build from this folder with `./gradlew :app:assembleCloud` or `.\gradlew.bat :app:assembleCloud` after configuring Firebase.

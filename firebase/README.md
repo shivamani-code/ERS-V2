@@ -41,7 +41,7 @@ The Gateway signs in anonymously and displays a device ID while awaiting approva
 | `app_triggers/{id}` | Scoped pending request and completion |
 | `locations`, `connection_tests` | Legacy history read by operations |
 
-Dispatch stores pairing and trip state in local SQLite. A marked Gateway test event cannot initiate a pickup. The admin panel limits loaded history. See [operations](../EmergencyLogMonitor_Web/README.md) for retention, limits and practice mode.
+Dispatch stores pairing and trip state in local SQLite. A marked Gateway test event cannot initiate a pickup. The admin panel limits loaded history. See [operations](../EmergencyLogMonitor_Web/README.md) for retention and limits.
 
 ## Emulator checks
 
@@ -52,9 +52,6 @@ Push-Location firebase
 firebase emulators:exec --config firebase.json --project demo-ers-private --only auth,firestore "node test-gateway.cjs"
 firebase emulators:exec --config firebase.listener.json --project demo-ers-private --only firestore "node ../EmergencyBackend/server.test.js"
 Pop-Location
-Push-Location EmergencyLocationApp\emulator
-firebase emulators:exec --config firebase.no-otp.json --project demo-ers-no-otp --only auth,firestore "node test-no-otp.cjs"
-Pop-Location
 ```
 
-Both Firestore configurations in this folder load the same rules on different emulator ports. The Citizen-only emulator has separate local rules. No default cloud deployment target is configured. Review any future deployment against the current project before changing rules or indexes.
+Both Firestore configurations in this folder load the same rules on different emulator ports. No default cloud deployment target is configured. Review any future deployment against the current project before changing rules or indexes.

@@ -2,7 +2,6 @@ package com.example.myapplication
 
 import android.content.Context
 import android.content.SharedPreferences
-import java.util.UUID
 
 class PrefsHelper(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("EmergencyAppPrefs", Context.MODE_PRIVATE)
@@ -42,6 +41,4 @@ class PrefsHelper(context: Context) {
     fun getDeviceToken(): String = prefs.getString(KEY_DEVICE_TOKEN, "") ?: ""
     fun getUserName(): String = prefs.getString(KEY_USER_NAME, "") ?: ""
     fun getUserPhone(): String = prefs.getString(KEY_USER_PHONE, "") ?: ""
-
-    fun generateUniqueId(): String = UUID.randomUUID().toString()
 }

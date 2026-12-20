@@ -1,4 +1,4 @@
 @echo off
 setlocal
-powershell.exe -NoProfile -File "%~dp0Connect-PracticePhone.ps1" -Driver
+powershell.exe -NoProfile -File "%~dp0Connect-DriverPhone.ps1"
 pause

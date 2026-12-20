@@ -26,5 +26,3 @@ local.properties
 .env.*
 /app/google-services.json
 /app/src/**/google-services.json
-!/app/src/classic/google-services.json
-/emulator/.firebase/

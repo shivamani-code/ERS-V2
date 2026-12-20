@@ -12,4 +12,4 @@ A transaction creates a pending `SEND_LOCATION` request in `app_triggers` using 
 
 ## Test locally
 
-Run the listener emulator command in [the Firebase guide](../firebase/README.md). The test checks the emulator address before initializing the database. Use the practice dashboard for synthetic trips.
+Run the listener emulator command in [the Firebase guide](../firebase/README.md). The test checks the emulator address before initializing the database. Use the isolated dispatch tests for synthetic trips.

@@ -2,9 +2,9 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
 const {DatabaseSync}=require('node:sqlite')
 const D=require('./dispatch')
-const practiceApi=require('./practice')
 const assets={'/streetmap.js':'streetmap.js','/':'index.html','/app.js':'app.js','/style.css':'style.css','/leaflet.js':'node_modules/leaflet/dist/leaflet.js','/leaflet.css':'node_modules/leaflet/dist/leaflet.css'}
-function create({test,root,key,port,source,practice=false}){
+function create({test,root,key,port,source,practiceApi=null}){
+  const practice=!!practiceApi
   if(practice&&!test)throw Error('Practice requires isolation')
   const started=Date.now(),stats={polls:0,errors:0,requests:0,lastDriver:0,storageCheck:0}
   const storage=test&&!practice?'memory':'SQLite'
@@ -115,11 +115,12 @@ function create({test,root,key,port,source,practice=false}){
   return ()=>{clearInterval(timer);servers.forEach(sv=>sv.close());db.close()}
 }
 if(require.main===module){
-  const practice=process.argv.includes('--practice'),test=practice||process.argv.includes('--test'),port=practice?16319:test?14319:4319
-  const root=path.join(process.env.LOCALAPPDATA,'ERS-demo-runtime',practice?'operations-practice':test?'operations-test':'operations')
+  if(process.argv.length>2)throw Error('Unexpected launch options. Use npm test for isolated checks.')
+  const port=4319
+  const root=path.join(process.env.LOCALAPPDATA,'ERS-demo-runtime','operations')
   fs.mkdirSync(root,{recursive:true})
   const key=D.secret()
-  const stop=create({test,practice,root,key,port,source:require('./source').source(test)})
+  const stop=create({test:false,root,key,port,source:require('./source').source(false)})
   setTimeout(()=>{
     fs.writeFileSync(path.join(root,'admin.key'),key,{mode:0o600})
     console.log('ERS operations ready on loopback '+port+' / '+(port+1)+'. Use Open-Admin.ps1.')

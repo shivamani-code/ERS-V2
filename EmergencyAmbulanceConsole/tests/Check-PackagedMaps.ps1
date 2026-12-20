@@ -11,7 +11,7 @@ function Get-AssetDigest([IO.Stream]$Stream, [bool]$Gzip) {
     finally {$Stream.Dispose()}
 }
 try {
-    foreach ($type in 'debug','practice'){
+    foreach ($type in 'debug'){
         $file=Join-Path $app "app/build/outputs/apk/$type/app-$type.apk"
         $apk=[IO.Compression.ZipFile]::OpenRead($file)
         try {

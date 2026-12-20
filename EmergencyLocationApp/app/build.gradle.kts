@@ -17,34 +17,24 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
-        create("classic") {
-            initWith(getByName("debug"))
-            applicationIdSuffix = ".classic"
-            versionNameSuffix = "-classic-local"
-
-            matchingFallbacks += "debug"
-        }
         create("cloud") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".classic"
             versionNameSuffix = "-classic-cloud"
             matchingFallbacks += "debug"
         }
-        release {
-            optimization {
-                enable = false
-            }
-        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+}
+
+androidComponents.beforeVariants { variant ->
+    variant.enable = variant.buildType == "cloud"
 }
 
 dependencies {
@@ -62,7 +52,4 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
 }

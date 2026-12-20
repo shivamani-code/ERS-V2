@@ -1,6 +1,6 @@
 'use strict'
 // Practice is local only. No device identifiers, phone numbers or real coordinates are required.
-const D=require('./dispatch')
+const D=require('../dispatch')
 const sites=[
   {name:'Central library · east gate',lat:17.385,lng:78.4867},
   {name:'Station · platform entrance',lat:17.4335,lng:78.5015},

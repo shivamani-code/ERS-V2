@@ -15,12 +15,6 @@ android {
             applicationIdSuffix = ".test"
             buildConfigField("int","DISPATCH_PORT","4320")
         }
-        create("practice") {
-            initWith(getByName("debug"))
-            applicationIdSuffix = ".practice"
-            versionNameSuffix = "-practice"
-            buildConfigField("int","DISPATCH_PORT","16320")
-        }
     }
     val webAssets = tasks.register<Sync>("bundleDriver") {
         from(rootDir) { include("index.html", "driver.js", "driver.css") }
