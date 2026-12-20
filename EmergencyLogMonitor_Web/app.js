@@ -423,7 +423,7 @@ function serviceTable(){
   const h=data.health
   const rows=[
     ['Dispatch API',tag('Ready'),'Updated '+time(data.now)],
-    ['Local database',tag(h.storageCheck&&data.now-h.storageCheck<5000?'Ready':'Checking'),h.storage+' · '+time(h.storageCheck)],
+    [h.storage==='Firestore'?'Dispatch database':'Local database',tag(h.storageCheck&&data.now-h.storageCheck<5000?'Ready':'Checking'),h.storage+' · '+time(h.storageCheck)],
     ['Driver API',tag(h.lastDriver?'Last response':'Waiting'),time(h.lastDriver)],
     ['Citizen and Gateway',tag('Simulated'),'Local test profiles and calls'],
     ['Cloud Firebase',tag('Isolated'),'No cloud reads or writes']

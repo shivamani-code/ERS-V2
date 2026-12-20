@@ -2,7 +2,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const http = require('node:http')
-const {spawn} = require('node:child_process')
 const {createHash,randomBytes,timingSafeEqual} = require('node:crypto')
 const {create} = require('../EmergencyLogMonitor_Web/operations')
 
@@ -36,7 +35,7 @@ function gateway({internalPort, adminHash, internalKey, ready}) {
     } catch {if(!res.headersSent) send(503)}
   })
 }
-if (require.main===module) {
+async function run(){
   const env=process.env
   const digest=env.ERS_ADMIN_SHA256||''
   const live=env.ERS_LIVE_CALLS==='true'
@@ -44,26 +43,30 @@ if (require.main===module) {
   const internalPort=4319
   const internalKey=randomBytes(32).toString('hex')
   const ready=!!(root && path.isAbsolute(root) && fs.existsSync(root) && /^[a-f0-9]{64}$/.test(digest))
-  if(live && (root==="/tmp" || !ready || !env.GOOGLE_APPLICATION_CREDENTIALS || !fs.existsSync(env.GOOGLE_APPLICATION_CREDENTIALS))) throw Error('Missing live configuration')
-  let stop,listener
+  if(live && (!ready || !env.ERS_FIREBASE_B64)) throw Error('Missing live configuration')
+  let stop,listener,db,listening=false
   if(ready){
-    env.LOCALAPPDATA=root
-    const source=env.GOOGLE_APPLICATION_CREDENTIALS ?
-      require('../EmergencyLogMonitor_Web/source').source(false) :
+    const api=require('../EmergencyLogMonitor_Web/source')
+    if(env.ERS_FIREBASE_B64)db=require('./firebase.cjs').database()
+    const persist=db?require('./fleet.cjs').fleetStore(db.doc('ers_dispatch/fleet'),require('../EmergencyLogMonitor_Web/dispatch').fleet):null
+    if(persist)await persist(()=>{})
+    const source=db?api.source(false,db,()=>listening):
       ()=>({users:[],records:[],locations:[],datasets:[],events:[],db:false,feed:false,connected:false,monitor:false})
-    stop=create({test:false,port:internalPort,key:internalKey,root,source})
-    if(live){
-      listener=spawn(process.execPath,[path.resolve(__dirname,'../EmergencyBackend/start-cloud.js')],{stdio:'inherit'})
-      listener.on('exit',()=>process.exit(1))
-    }
-  } else console.warn('Setup required. Dispatch and live processing are disabled.')
+    stop=create({test:false,port:internalPort,key:internalKey,root,source,persist})
+    if(live)listener=await require('../EmergencyBackend/server').start(db,()=>{listening=true})
+  }
   const server=gateway({internalPort,internalKey,adminHash:Buffer.from(digest,'hex'),ready})
   server.listen(Number(env.PORT||10000),'0.0.0.0')
-  process.once('SIGTERM',()=>{
-    listener?.removeAllListeners('exit')
-    listener?.kill()
+  process.once('SIGTERM',async()=>{
     server.close()
+    listener?.()
     stop?.()
+    if(db)await db.terminate()
+    process.exit(0)
   })
 }
+if(require.main===module)run().catch(e=>{
+  console.error('ERS runtime failed to start',Number(e.code)||'configuration')
+  process.exit(1)
+})
 module.exports={gateway}

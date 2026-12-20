@@ -66,18 +66,21 @@ function project(rows,now){
   })
   return {users,records,locations:locations.sort((a,b)=>b.time-a.time),events:events.sort((a,b)=>b.at-a.at),datasets}
 }
-function source(test){
+function source(test,hostedDb=null,listenerReady=null){
   const state={users:[],records:[],events:[],db:false,connected:false,monitor:false,checked:0}
   if(test)return ()=>state
   const rows={},ready=new Set(),problems=new Map()
   const required=['users','incoming_calls','app_triggers']
   try{
-    const file=path.join(process.env.LOCALAPPDATA,'ERS-demo-runtime/cloud/auth/application_default_credentials.json')
-    if(process.env.FIRESTORE_EMULATOR_HOST)throw Error('Emulator environment')
-    if(!process.env.GOOGLE_APPLICATION_CREDENTIALS&&fs.existsSync(file))process.env.GOOGLE_APPLICATION_CREDENTIALS=file
-    const backend=require('node:module').createRequire(path.resolve(__dirname,'../EmergencyBackend/package.json'))
-    const {initializeApp,applicationDefault}=backend('firebase-admin/app')
-    const db=backend('firebase-admin/firestore').getFirestore(initializeApp({projectId:'emergency-response-11a1c',credential:applicationDefault()}))
+    let db=hostedDb
+    if(!db){
+      const file=path.join(process.env.LOCALAPPDATA,'ERS-demo-runtime/cloud/auth/application_default_credentials.json')
+      if(process.env.FIRESTORE_EMULATOR_HOST)throw Error('Emulator environment')
+      if(!process.env.GOOGLE_APPLICATION_CREDENTIALS&&fs.existsSync(file))process.env.GOOGLE_APPLICATION_CREDENTIALS=file
+      const backend=require('node:module').createRequire(path.resolve(__dirname,'../EmergencyBackend/package.json'))
+      const {initializeApp,applicationDefault}=backend('firebase-admin/app')
+      db=backend('firebase-admin/firestore').getFirestore(initializeApp({projectId:'emergency-response-11a1c',credential:applicationDefault()}))
+    }
     for(const [name,limit] of Object.entries(limits)){
       function listen(){
         const base=name==='private_locations'?db.collectionGroup(name):db.collection(name)
@@ -111,10 +114,14 @@ function source(test){
     }catch{state.monitor=false;state.connected=false}
     setTimeout(refresh,10000)
   }
-  refresh()
+  if(!listenerReady)refresh()
   return ()=>{
     const now=Date.now()
     const db=!!state.checked&&Math.abs(now-state.checked)<45000
+    if(listenerReady){
+      state.monitor=state.connected=listenerReady()&&db
+      state.monitorAt=state.monitor?state.checked:null
+    }
     const feed=required.every(k=>ready.has(k))&&db
     const result=project(rows,now)
     // Monitor availability and historical reads are independent. Stale data cannot create work.

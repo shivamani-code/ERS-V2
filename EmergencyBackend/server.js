@@ -52,17 +52,17 @@ async function processCall(db, call, since) {
     return "trigger_created";
   });
 }
-async function start(db) {
+async function start(db,onReady=()=>{}) {
   // A server read provides a clock boundary even when the PC clock is skewed.
   const since = (await db.collection("incoming_calls").limit(1).get()).readTime;
   const query = db.collection("incoming_calls").where("timestamp",">",since);
   let ready = false;
   const unsubscribe = query.onSnapshot(snapshot => {
-    if (!ready) { ready = true; console.log("listener_ready"); }
+    if (!ready) { ready = true; onReady(); console.log("listener_ready"); }
     for (const change of snapshot.docChanges()) {
       if (change.type !== "added") continue;
       processCall(db,change.doc,since.toMillis()).then(async result=>{
-        if (change.doc.get("gateway_uid")) await change.doc.ref.update({outcome:result,processed_at:FieldValue.serverTimestamp()});
+        if (result!=="duplicate" && change.doc.get("gateway_uid")) await change.doc.ref.update({outcome:result,processed_at:FieldValue.serverTimestamp()});
         console.log(result);
       })
         .catch(err=>console.error("call_failed",Number(err.code)||"unknown"));

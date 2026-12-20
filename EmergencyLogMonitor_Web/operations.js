@@ -3,12 +3,12 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
 const {DatabaseSync}=require('node:sqlite')
 const D=require('./dispatch')
 const assets={'/streetmap.js':'streetmap.js','/':'index.html','/app.js':'app.js','/style.css':'style.css','/leaflet.js':'node_modules/leaflet/dist/leaflet.js','/leaflet.css':'node_modules/leaflet/dist/leaflet.css'}
-function create({test,root,key,port,source,practiceApi=null}){
+function create({test,root,key,port,source,practiceApi=null,persist=null}){
   const practice=!!practiceApi
   if(practice&&!test)throw Error('Practice requires isolation')
   const started=Date.now(),stats={polls:0,errors:0,requests:0,lastDriver:0,storageCheck:0}
-  const storage=test&&!practice?'memory':'SQLite'
-  const db=new DatabaseSync(test&&!practice?':memory:':path.join(root,'dispatch.sqlite'))
+  const storage=persist?'Firestore':test&&!practice?'memory':'SQLite'
+  const db=new DatabaseSync(persist||test&&!practice?':memory:':path.join(root,'dispatch.sqlite'))
   db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS fleet (id INTEGER PRIMARY KEY, data TEXT)')
   const save=db.prepare('INSERT OR REPLACE INTO fleet VALUES(1,?)')
   let previous=db.prepare('SELECT data FROM fleet WHERE id=1').get()?.data
@@ -30,17 +30,29 @@ function create({test,root,key,port,source,practiceApi=null}){
     if(json!==previous){save.run(json);previous=json;state=s}
   }
   function update(fn){
-    const s=structuredClone(state),t=Date.now()
-    if(practice)practiceApi.prepare(s,t)
-    D.tick(s,t)
-    s.jobs=s.jobs.filter(j=>!['completed','cancelled'].includes(j.state)||t-j.created<86400000)
-    const result=fn(s,t)
+    const apply=(s,t)=>{
+      if(practice)practiceApi.prepare(s,t)
+      D.tick(s,t)
+      s.jobs=s.jobs.filter(j=>!['completed','cancelled'].includes(j.state)||t-j.created<86400000)
+      return fn(s,t)
+    }
+    if(persist)return persist(apply)
+    const s=structuredClone(state)
+    const result=apply(s,Date.now())
     commit(s)
     return result
   }
   const probe=db.prepare('SELECT length(data) AS bytes FROM fleet WHERE id=1')
-  const timer=setInterval(()=>{
-    try{update(()=>{});probe.get();stats.storageCheck=Date.now()}catch{stats.errors++;stats.storageCheck=0}
+  let refreshing=false
+  const timer=setInterval(async()=>{
+    if(refreshing)return
+    refreshing=true
+    try{
+      await update(()=>{})
+      if(!persist)probe.get()
+      stats.storageCheck=Date.now()
+    }catch{stats.errors++;stats.storageCheck=0}
+    finally{refreshing=false}
   },1000)
   const attempts=[]
   function server(isAdmin){
@@ -74,7 +86,7 @@ function create({test,root,key,port,source,practiceApi=null}){
         const b=JSON.parse(raw)
         D.check(b&&typeof b==='object',400)
         const token=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
-        const data=update((s,t)=>{
+        const data=await update((s,t)=>{
           if(isAdmin){
             D.check(token===key,401)
             const snapshot=practice?practiceApi.view(s,t):source()
