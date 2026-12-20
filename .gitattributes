@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.apk binary
+*.jar binary
+*.gz binary
+*.png binary
+*.webp binary
+# Preserve the exact bytes of the assets in the signed Driver APK.
+EmergencyAmbulanceConsole/driver.css -text whitespace=cr-at-eol,-blank-at-eof
+EmergencyLogMonitor_Web/streetmap.js -text whitespace=cr-at-eol
+EmergencyLogMonitor_Web/MAPS.md -text whitespace=cr-at-eol

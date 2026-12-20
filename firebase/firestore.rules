@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function owner(uid) {
+      return signed() && request.auth.uid == uid;
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function point(d) {
+      return d.keys().hasOnly(['lat','lng','accuracy','time','trigger_id'])
+        && d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180
+        && d.accuracy is number && d.accuracy >= 0 && d.accuracy <= 50000
+        && d.time == request.time
+        && (d.trigger_id == null || (d.trigger_id is string && d.trigger_id.matches('[A-Za-z0-9_-]{1,128}')));
+    }
+    match /users/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['user_id','name','phone','device_token','created_at','last_location','location_sharing'])
+        && request.resource.data.user_id == uid
+        && request.resource.data.phone.matches('[+][1-9][0-9]{7,14}')
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.device_token == uid
+        && request.resource.data.created_at == request.time
+        && request.resource.data.last_location == null && request.resource.data.location_sharing == false;
+      allow update: if owner(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_location'])
+        && point(request.resource.data.last_location);
+      match /diagnostics/{id} {
+        allow create: if owner(uid) && profile().user_id == uid
+          && request.resource.data.keys().hasOnly(['timestamp']) && request.resource.data.timestamp == request.time;
+      }
+      match /private_locations/{id} {
+        allow get: if owner(uid);
+        allow create: if owner(uid) && profile().user_id == uid && point(request.resource.data)
+          && getAfter(/databases/$(database)/documents/users/$(uid)).data.last_location == request.resource.data;
+      }
+    }
+    match /gateway_devices/{uid} {
+      allow get: if owner(uid);
+    }
+    match /incoming_calls/{id} {
+      function gateway() {
+        return signed() && get(/databases/$(database)/documents/gateway_devices/$(request.auth.uid)).data.enabled == true;
+      }
+      function validCall(d) {
+        return d.keys().hasOnly(['event_id','gateway_uid','caller_number','timestamp','occurred_at','test'])
+          && d.gateway_uid == request.auth.uid && d.event_id.matches('[0-9a-f-]{36}')
+          && id == request.auth.uid + '_' + d.event_id
+          && d.caller_number is string && d.caller_number.size() <= 40
+          && d.test is bool && (!d.test || d.caller_number == '+14155550192')
+          && d.timestamp == request.time && d.occurred_at is timestamp
+          && d.occurred_at >= request.time - duration.value(90, 's')
+          && d.occurred_at <= request.time + duration.value(10, 's');
+      }
+      allow get: if gateway() && (resource == null || resource.data.gateway_uid == request.auth.uid);
+      allow create: if gateway() && validCall(request.resource.data);
+    }
+    match /app_triggers/{id} {
+      function mine() {
+        return signed() && resource.data.device_token == request.auth.uid
+          && resource.data.status == 'pending' && resource.data.action == 'SEND_LOCATION';
+      }
+      allow get, list: if mine();
+      allow update: if mine() && resource.data.timestamp >= request.time - duration.value(120, 's')
+        && resource.data.timestamp <= request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'completed'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.last_location.trigger_id == id
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.last_location.time == request.time;
+    }
+  }
+}

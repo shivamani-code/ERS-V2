@@ -1,0 +1,1 @@
+{"firestore":{"rules":"citizen-local-no-otp.rules"},"emulators":{"auth":{"host":"127.0.0.1","port":9299},"firestore":{"host":"127.0.0.1","port":8281,"websocketPort":9350},"hub":{"port":4422},"logging":{"port":4522},"ui":{"enabled":false}}}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview · ERS Admin</title>
+<link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/style.css">
+<script defer src="/leaflet.js"></script><script defer src="/streetmap.js"></script><script defer src="/app.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><span class="logo" aria-hidden="true"></span>ERS <small>Admin</small></div>
+  <nav aria-label="Admin pages"></nav>
+  <footer><button id="lock"><span data-icon="lock"></span>Lock panel</button></footer>
+</aside>
+<main>
+  <header><div><h1>Overview</h1><span id="environment" hidden></span></div>
+    <div class="right"><span id="sync" role="status">Connecting…</span>
+      <button id="refresh" aria-label="Refresh" title="Refresh"><span data-icon="refresh"></span></button></div>
+  </header>
+  <div id="subnav" role="group" aria-label="Section views" hidden></div>
+  <div id="warning" role="alert"></div>
+  <div id="overview" hidden>
+    <article id="emergency">
+      <div class="bar"><h2><span class="symbol" data-icon="pulse"></span>Emergency backend</h2><button class="link" data-page="Services" aria-label="Service details">Details <span data-icon="arrow"></span></button></div>
+      <div id="serviceStatus"></div><div id="recentCall"></div>
+    </article>
+    <article id="ambulances">
+      <div class="bar"><h2><span class="symbol" data-icon="Fleet"></span>Ambulance backend</h2><button data-page="Fleet" class="link">Manage fleet <span data-icon="arrow"></span></button></div>
+      <div id="fleetSummary"></div><div id="roster"></div>
+    </article>
+  </div>
+  <div id="practice" hidden></div>
+  <section id="metrics" hidden></section>
+  <div id="workspace" hidden>
+    <article id="geo">
+      <div class="bar"><h2><span data-icon="map"></span><span id="mapTitle">Operations map</span></h2>
+        <button id="fit"><span data-icon="focus"></span>Fit all</button></div>
+      <div id="map" aria-label="Hyderabad street map"></div>
+      <div class="legend"><span id="activeLegend"><i></i>Pickup<i></i>Available<i></i>Assigned</span>
+        <span id="historyLegend" hidden><i></i>Private<i></i>Legacy<i></i>Test</span>
+        <label><input id="tiles" type="checkbox"> Online detail</label></div>
+    </article>
+    <article id="queue"><div class="bar"><h2><span data-icon="Dispatch"></span><span id="queueTitle">Dispatch queue</span><span id="queueCount"></span></h2>
+      <button class="link" data-page="Dispatch" id="queueLink">View all</button></div><div id="cards"></div></article>
+  </div>
+  <div id="backend" hidden></div>
+  <article id="details" hidden>
+    <div class="bar"><div><h2 id="title">Activity</h2><p id="note"></p></div>
+      <div class="right">
+        <select id="kind" aria-label="Event source" hidden><option value="">All events</option><option>Gateway</option><option>Call</option><option>Request</option><option>Upload</option><option>Citizen</option><option>Dispatch</option><option>Device</option><option>Diagnostic</option></select>
+        <input type="search" id="search" placeholder="Filter records" aria-label="Filter records">
+        <button id="clearFilter" hidden>Clear filter</button>
+        <button class="primary" data-action="pair" id="pairFleet" hidden>Pair driver device</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </article>
+</main>
+<dialog aria-labelledby="dialogTitle"><form method="dialog">
+  <h2 id="dialogTitle"></h2><p id="message"></p><input id="unit" maxlength="18" placeholder="AMB-01" aria-label="Unit ID">
+  <p id="code"></p><a id="openDriver" class="launch" target="_blank" rel="noreferrer" hidden>Open driver in browser ↗</a>
+  <div class="right"><button value="cancel">Close</button><button value="ok" class="primary" id="confirm">Confirm</button></div>
+</form></dialog>
+</body></html>

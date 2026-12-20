@@ -1,0 +1,16 @@
+{
+  "name": "ers-operations",
+  "private": true,
+  "scripts": {
+    "start": "node operations.js",
+    "test": "node --test operations.test.js practice.test.js",
+    "practice": "node operations.js --practice"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@mapbox/vector-tile": "^2.0.4",
+    "pbf": "^4.0.1"
+  }
+}

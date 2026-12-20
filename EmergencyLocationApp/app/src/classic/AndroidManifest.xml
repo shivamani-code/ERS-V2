@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:name=".ClassicLocalApp" android:networkSecurityConfig="@xml/local_network" android:allowBackup="false" xmlns:tools="http://schemas.android.com/tools" tools:replace="android:allowBackup">
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true"/>
+        <!-- Registration testing only. Never monitor calls or request a GPS fix here. -->
+        <service android:name=".LocationService" android:enabled="false"/>
+    </application>
+</manifest>

@@ -1,0 +1,22 @@
+{
+  "name": "emergencybackend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "node server.test.js",
+    "start": "node server.js",
+    "start:cloud": "node start-cloud.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "firebase-admin": "^13.10.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

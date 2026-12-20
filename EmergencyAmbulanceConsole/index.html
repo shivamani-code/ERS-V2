@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>ERS Driver</title><link rel="stylesheet" href="/leaflet.css"><link rel="stylesheet" href="/driver.css"><script src="/leaflet.js" defer></script><script src="/streetmap.js" defer></script><script src="/driver.js" defer></script></head>
+<body><main>
+<header><b><i>✚</i> ERS Driver</b><span id="mode">LOCAL</span></header>
+<section id="pair">
+<svg viewBox="0 0 330 160" role="img" aria-label="Ambulance on the road">
+<circle cx="242" cy="67" r="61" fill="#b3efce"/><path d="M0 136H330M8 145H95M210 145H301" stroke="#679083" stroke-width="2"/>
+<g fill="#effaf3" stroke="#123f36" stroke-width="4" stroke-linejoin="round"><path d="M30 124V38Q30 26 42 26H188V124Z"/><path d="M188 49H232L264 87L288 95V124H188Z"/><path d="M201 61H227L248 86H201Z" fill="#3a7469"/><path d="M185 26V15Q195 3 205 15V26Z" fill="#ff774f"/></g>
+<path d="M32 100H286V111H32Z" fill="#ff774f"/><path d="M97 42H115V59H132V77H115V93H97V77H80V59H97Z" fill="#176250"/>
+<g fill="#d9f5e8" stroke="#103a33" stroke-width="12"><circle cx="78" cy="121" r="15"/><circle cx="239" cy="121" r="15"/></g></svg>
+<div class="eyebrow">DEVICE SETUP</div><h1>Connect your ambulance</h1><p>Enter the one-time pairing code from your dispatch administrator.</p>
+<form><label for="code">Pairing code</label><input id="code" required autocomplete="off" autocapitalize="none" maxlength="128" spellcheck="false"><button>Connect unit</button></form>
+</section>
+<section id="shift" hidden>
+<div class="row"><strong id="unit"></strong><span id="network"></span></div>
+<div id="card">
+<div class="row"><div id="stage" class="eyebrow"></div><span id="timer"></span></div>
+<h1 id="title" aria-live="polite"></h1><p id="detail"></p><div id="steps" hidden><b>Offer</b><b>Accepted</b><b>Arrived</b><b>Complete</b></div>
+<div id="trip" hidden><div class="row"><b id="distance"></b><span id="reference"></span></div>
+<div id="street" aria-label="Street map with ambulance and accepted pickup"></div><button class="plain" id="recenter">Fit map</button>
+<p id="maptext"></p><a id="navigate" rel="noreferrer" hidden>Navigate with Google Maps ↗</a></div>
+<label id="stationRow" hidden>Practice position<select id="station"><option value="0">Central station</option><option value="1">North station</option><option value="2">West station</option></select></label><div id="actions"></div></div>
+<section class="gps"><strong>Location sharing</strong><p id="gps"></p><button class="alt" id="resume" hidden>Resume location sharing</button></section>
+<details id="log"><summary>Recent activity <span id="total"></span></summary><div id="events"></div></details><button class="plain" id="forget">Disconnect this device</button>
+</section>
+<div id="notice" role="alert" hidden></div><button class="alt" id="retry" hidden>Retry connection</button>
+<footer>Local dispatch · Keep this screen open for offers and location updates. Do not use for real emergencies.</footer>
+</main></body></html>

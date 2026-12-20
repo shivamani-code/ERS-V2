@@ -1,0 +1,27 @@
+rules_version = '2';
+// Emulator only. A self-reported phone number must never authorize live location requests.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'anonymous';
+      }
+      function validRegistration() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['user_id','name','phone','device_token','created_at','last_location','location_sharing'])
+          && d.user_id == uid && d.phone is string && d.phone.matches('[+][1-9][0-9]{7,14}')
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+          && d.device_token is string && d.device_token.matches('[0-9a-f-]{36}')
+          && d.created_at == request.time && d.last_location == null && d.location_sharing == false;
+      }
+      match /diagnostics/{id} {
+        allow create: if owner() && exists(/databases/$(database)/documents/users/$(uid))
+          && request.resource.data.keys().hasOnly(["timestamp"])
+          && request.resource.data.timestamp == request.time;
+      }
+      allow get: if owner();
+      allow create: if owner() && validRegistration();
+    }
+  }
+}
