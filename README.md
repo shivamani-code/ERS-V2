@@ -8,11 +8,11 @@ Emergency Response System for a supervised pilot. The three Android clients work
 | --- | --- | --- | --- |
 | [ERS Care v5](apks/ERS-Care-v5.apk) | 7+ | `com.example.myapplication.classic` | Register, share manually or opt in to automatic location requests |
 | [ERS Relay v6](apks/ERS-Relay-v6.apk) | 10+ | `com.example.myapplication2.startupcheck` | Send incoming call events from an approved phone |
-| [ERS Drive v4](apks/ERS-Drive-v4.apk) | 8+ | `org.ers.driver.test` | Pair, go online, review offers, navigate, arrive and complete |
+| [ERS Drive v5](apks/ERS-Drive-v5.apk) | 8+ | `org.ers.driver.test` | Pair, go online, review offers, navigate, arrive and complete |
 
 [APK folder](apks/) · [SHA-256 checksums](apks/SHA256SUMS.txt)
 
-These are the saved development builds. Citizen and Gateway point to an existing Firebase project. Driver uses the local dispatch service through an authorized USB connection. Android requires the same signing certificate for in-place updates. Keep existing app data and resolve any certificate mismatch before updating.
+These are the saved development builds. Citizen and Gateway point to an existing Firebase project. Drive v5 uses Wi-Fi or mobile data over HTTPS. Android requires the same signing certificate for in-place updates. Keep existing app data and resolve any certificate mismatch before updating.
 
 ## Install dependencies
 
@@ -52,13 +52,13 @@ flowchart LR
 
 Keep these directories together. The Driver build bundles Leaflet and [252 Hyderabad street tiles](EmergencyLogMonitor_Web/MAPS.md) from the operations directory. Dispatch reads Firestore through the sibling backend's Firebase Admin installation. The panel combines Overview, Dispatch, Fleet, Records and System.
 
-## Connect the regular system
+## Hosted testing
 
-1. Install both sets of npm packages as above. Complete [Firebase setup](firebase/README.md) with authorized credentials. Keep the browser launch URL and local account private.
-2. Run **Open ERS Admin.cmd** in EmergencyLogMonitor_Web to start the operations service and view history. **System** shows service health. Opening the panel alone leaves the emergency listener off.
-3. Install Driver, authorize USB debugging on the intended device and run **Connect Driver Phone.cmd**. Pair through **Fleet**. The driver chooses when to go online. Keep the app visible and the USB connection active.
-4. Register Citizen and approve the intended Gateway as described in their guides. Location sharing and call monitoring require separate opt-in.
-5. Only when authorized to process new calls, run `npm.cmd --prefix EmergencyBackend run start:cloud`. This can write real location requests. Wait for `listener_ready` and check the admin panel. Stop the listener with Ctrl+C.
+Open [ERS Admin](https://ers-v2.vercel.app/) and confirm Firebase and listener health under System. Keep the panel open while testing. Free hosting may sleep and miss calls.
+
+Install Drive v5 and pair the device under Fleet. Choose Go online only with permission to share the driver position. The browser driver at /drive/ is optional. Register Citizen and approve the intended Gateway as described in their guides. Location sharing and monitoring require consent.
+
+The local launcher has separate dispatch storage. Avoid running a second listener alongside the hosted one. See [hosting](hosting/README.md).
 
 Fresh, uniquely matched calls can request a location. Dispatch requires a fresh, completed, linked upload. The operator confirms an offer. Driver ranking uses straight-line distance. A driver receives pickup coordinates after accepting.
 

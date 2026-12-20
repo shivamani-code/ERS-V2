@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$expected = @('ERS-Care-v5.apk','ERS-Relay-v6.apk','ERS-Drive-v4.apk')
+$expected = @('ERS-Care-v5.apk','ERS-Relay-v6.apk','ERS-Drive-v5.apk')
 $seen = @()
 foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS.txt')) {
     if ($line -notmatch '^([a-f0-9]{64})  ([A-Za-z0-9.-]+\.apk)$') { throw 'Invalid checksum entry.' }

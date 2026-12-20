@@ -6,14 +6,12 @@ android {
         applicationId = "org.ers.driver"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.4"
+        versionCode = 5
+        versionName = "1.2.0"
     }
-    buildFeatures { buildConfig = true }
     buildTypes {
         debug {
             applicationIdSuffix = ".test"
-            buildConfigField("int","DISPATCH_PORT","4320")
         }
     }
     val webAssets = tasks.register<Sync>("bundleDriver") {

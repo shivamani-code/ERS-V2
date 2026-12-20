@@ -20,7 +20,7 @@ local.properties
 *.apk
 !/apks/ERS-Care-v5.apk
 !/apks/ERS-Relay-v6.apk
-!/apks/ERS-Drive-v4.apk
+!/apks/ERS-Drive-v5.apk
 *serviceAccount*.json
 *service-account*.json
 *firebase-adminsdk*.json

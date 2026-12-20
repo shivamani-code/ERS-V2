@@ -1,18 +1,17 @@
 # ERS Drive
 
-## Connect to this laptop
+## Connect over Wi-Fi or mobile data
 
-1. Open **Open ERS Admin.cmd** in EmergencyLogMonitor_Web. The regular panel reads existing records from Firebase. Reviewing history never offers a pickup.
-2. Install **ERS-Drive-v4.apk** on the intended Android device. It updates the old Driver Test package `org.ers.driver.test` if the signing key matches. Leave other ERS apps in place.
-3. After authorizing USB debugging on that phone, run **Connect Driver Phone.cmd**. It checks the package and maps only the driver service on 4320. Repeat after disconnecting. An existing conflicting port mapping is left untouched.
-4. In **Fleet** choose **Pair driver device**, enter an unused unit ID, then enter the 12-character code in ERS Drive within five minutes. The token stays in that app's WebView storage. Revoke the unit from Fleet if the device is lost.
-5. The app starts location sharing only after you choose **Go online** or **Resume location sharing** and grant location access. Position updates require the screen to remain open. Use **Go offline** to end availability. Never rely on this local debug setup for emergency response.
+1. Install ERS-Drive-v5.apk over v4. No USB cable or debugging is needed.
+2. Open [ERS Admin](https://ers-v2.vercel.app/) and confirm service health.
+3. In **Fleet** choose **Pair driver device**, enter an unused unit ID, then enter the 12-character code in ERS Drive within five minutes. The token stays in that app's WebView storage. Revoke the unit from Fleet if the device is lost.
+4. The app starts location sharing only after you choose **Go online** or **Resume location sharing** and grant location access. Position updates require the screen to remain open. Use **Go offline** to end availability. Never rely on this test deployment for emergency response.
 
 ## Build and verify
 
 Install Node 24, JDK 21, Android SDK 36.1 and dependencies with `npm ci` in both ../EmergencyLogMonitor_Web and ../EmergencyBackend. Run `.\gradlew.bat :app:assembleDebug`, then `.\tests\Check-PackagedMaps.ps1`. The check compares the bundled interface, Leaflet and regional map data in the debug APK to the source. AAPT can decompress .json.gz entries into .json assets. The Android loader accepts both names. See [map data](../EmergencyLogMonitor_Web/MAPS.md) for coverage and licensing.
 
-The local debug client uses the dispatch service at http://127.0.0.1:4320 via adb reverse. Only POST /pair and POST /driver need a connection to the laptop. The HTML, scripts, styles and street data are local assets.
+Drive v5 keeps the interface and streets on the device. It contacts https://ers-v2-dispatch.onrender.com over HTTPS for pairing and driver actions.
 
 ## On a shift
 

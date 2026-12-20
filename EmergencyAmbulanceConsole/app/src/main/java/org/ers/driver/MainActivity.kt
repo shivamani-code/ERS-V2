@@ -11,7 +11,7 @@ import android.webkit.*
 import android.widget.Toast
 
 class MainActivity : Activity() {
-    private val origin = "http://127.0.0.1:" + BuildConfig.DISPATCH_PORT
+    private val origin = "https://ers-v2-dispatch.onrender.com"
     private lateinit var web: WebView
     private var pending: GeolocationPermissions.Callback? = null
     private val tileName = Regex("1[23]-[0-9]{4}-[0-9]{4}[.]json")
@@ -43,7 +43,8 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
-            setGeolocationEnabled(BuildConfig.DISPATCH_PORT == 4320)
+            setGeolocationEnabled(true)
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             cacheMode = WebSettings.LOAD_NO_CACHE
         }
         web.webViewClient = object : WebViewClient() {
@@ -84,7 +85,7 @@ class MainActivity : Activity() {
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(site:String, cb:GeolocationPermissions.Callback) {
-                if(BuildConfig.DISPATCH_PORT != 4320 || site.trimEnd('/')!=origin || pending!=null) { cb.invoke(site,false,false);return }
+                if(site.trimEnd('/')!=origin || pending!=null) { cb.invoke(site,false,false);return }
                 if(hasLocation()) { cb.invoke(site,true,false);return }
                 pending=cb
                 requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION),42)

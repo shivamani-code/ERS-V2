@@ -1,6 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id);
-if(location.port==='16320')el('mode').textContent='PRACTICE';
+const mode=location.protocol==='https:'?'CLOUD':'LOCAL';
+el('mode').textContent=mode;
 const key='ers.driver.v1';
 const linkCode=location.hash.slice(1).toUpperCase();
 if(location.hash)history.replaceState(null,'','/');
@@ -18,7 +19,7 @@ function clearDevice(){
 async function post(path,body){
   const headers={'Content-Type':'application/json'};
   if(path==='/driver')headers.Authorization='Bearer '+token;
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),7000);
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),token ? 15000 : 75000);
   try{
     const response=await fetch(path,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:ctrl.signal});
     if(!response.ok)throw Object.assign(Error(),{status:response.status});
@@ -47,7 +48,7 @@ function send(action,extra={}){
       connected=false;
       if(err.status===401){clearDevice();notice('Device access expired. Request a new pairing code.')}
       else if(err.status===409)notice('The offer or trip changed. Refreshing its status…');
-      else notice('Dispatch connection unavailable. Actions are unconfirmed. Check the laptop connection.');
+      else notice('Dispatch connection unavailable. Actions are unconfirmed. Check your internet connection.');
     }finally{pending=false;render()}
   });
   return queue;
@@ -62,7 +63,7 @@ el('pair').querySelector('form').onsubmit=async e=>{
     if(!result.token)throw Error();
     localStorage.setItem(key,result.token);token=result.token;
     el('code').value='';notice();render();await send('poll');
-  }catch(err){notice(err.status===401?'Code expired or already used. Ask for a new code.':'Cannot reach dispatch. Check the laptop connection and try again.')}
+  }catch(err){notice(err.status===401?'Code expired or already used. Ask for a new code.':'Cannot reach dispatch. Check your internet connection and try again.')}
   finally{button.disabled=false}
 };
 function locate(){
@@ -155,7 +156,7 @@ function render(){
   el('actions').replaceChildren();el('timer').textContent='';
   if(!state){map(null);if(token)el('retry').hidden=false;return}
   const j=state.job;
-  el('mode').textContent=state.practice?'PRACTICE':'LOCAL';
+  el('mode').textContent=state.practice?'PRACTICE':mode;
   if(state.practice)document.querySelector('footer').textContent='Practice dispatch · Keep this screen open for updates. Positions are fictional. No real emergency service is connected.';
   el('stationRow').hidden=!state.practice||sharing||!!j||state.online;
   el('network').textContent=connected?'Connected':'Last known status';
