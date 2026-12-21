@@ -89,7 +89,7 @@ function create({test,root,key,port,source,practiceApi=null,persist=null}){
         const data=await update((s,t)=>{
           if(isAdmin){
             D.check(token===key,401)
-            const snapshot=practice?practiceApi.view(s,t):source()
+            const snapshot=practice?practiceApi.view(s,t):source(req.url==='/status'&&b.citizens===true)
             if(req.url==='/status'){
               const fleet=D.view(s,t)
               return {...snapshot,...fleet,now:t,test,health:{...stats,started,storage,driverPort:port+1,uptime:t-started,version:3}}

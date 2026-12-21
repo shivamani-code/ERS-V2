@@ -4,6 +4,7 @@ const icons={
   Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   Dispatch:'M3 12L21 3l-7 18-3-7z M11 14L21 3',
   Fleet:'M3 17H2V5h12v12H8 M14 9h4l4 5v3h-2 M4 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M16 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M8 8v5M5.5 10.5h5',
+  'Citizen Data':'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21v-2a8 5 0 0 1 16 0v2z',
   Records:'M3 6h18v15H3z M2 3h20v4H2z M9 11h6',
   System:'M3 6h8m4 0h6M3 18h3m4 0h11M3 12h12m4 0h2M11 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M15 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   pulse:'M2 12h5l3-9 4 18 3-9h5',
@@ -20,7 +21,7 @@ const icons={
 }
 const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
-const groups={Overview:[],Dispatch:[],Fleet:[],Records:['Calls','Locations','Citizens','Activity'],System:['Services','Performance','Database']}
+const groups={Overview:[],Dispatch:[],Fleet:[],'Citizen Data':['Registered','Request Log'],Records:['Calls','Locations','Activity'],System:['Services','Performance','Database']}
 const section=name=>Object.keys(groups).find(k=>groups[k].includes(name))||name
 document.querySelector('nav').innerHTML=Object.keys(groups).map(name=>
   (name==='Overview'?'<small>Operations</small>':'')+
@@ -53,7 +54,7 @@ const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const time=t=>t?new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'—'
 const caseRef=id=>/^[A-F0-9]{8}-[a-f0-9]{8}$/.test(id)?id.slice(0,8):id
 const dispatchEvent=e=>({...e,kind:'Dispatch',label:e.unit||'Queue',ref:caseRef(e.id)})
-const tag=v=>'<span class="tag '+(/^(online|completed|connected|available|matched|ready)$/i.test(v)?'good':/offline|review|waiting|expired|failed|no match|pending|unavailable/i.test(v)?'warn':'')+'">'+esc(v)+'</span>'
+const tag=v=>'<span class="tag '+(/^(online|registered|location received|completed|connected|available|matched|ready)$/i.test(v)?'good':/offline|cancelled|denied|declined|review|waiting|expired|failed|no match|pending|unavailable/i.test(v)?'warn':'')+'">'+esc(v)+'</span>'
 const button=(label,action,id='',primary=false)=>'<button class="'+(primary?'primary':'')+'" data-action="'+action+'" data-id="'+esc(id)+'">'+label+'</button>'
 const empty=(a,b)=>'<div class="empty"><b>'+a+'</b>'+b+'</div>'
 const map=L.map('map',{minZoom:10,maxZoom:18,zoomAnimation:false}).setView([17.40,78.475],12),markers=L.layerGroup().addTo(map)
@@ -164,7 +165,9 @@ function render(){
   $('sync').classList.remove('lost')
   $('sync').textContent='Updated '+time(now).split(' ').at(-1)+' IST'
   $('kind').hidden=page!=='Activity'
-  $('clearFilter').hidden=!$('search').value&&!$('kind').value
+  $('caseStatus').hidden=page!=='Request Log'
+  if(page!=='Request Log')$('caseStatus').value=''
+  $('clearFilter').hidden=!$('search').value&&!$('kind').value&&!$('caseStatus').value
   $('pairFleet').hidden=page!=='Fleet'
   $('details').hidden=home||performance
   $('overview').hidden=!home
@@ -254,10 +257,36 @@ function render(){
         job?'On duty':button('Revoke','revoke',u.unit)]
     })):empty('No units paired','Use a one-time code to connect a driver.')
     note='Device connection and shift availability are tracked separately.'
-  }else if(page==='Citizens'){
-    title='Citizen profiles'
-    html=table(['Profile reference','Registration','Latest location update','Record'],users.map(u=>[esc(u.id),time(u.created),time(u.last),tag(data.practice?'Practice':u.valid?'Complete':'Needs review')]))
-    note='Personal details are hidden. Incomplete profiles are marked for review.'
+  }else if(section(page)==='Citizen Data'){
+    const log=data.requestsLog||data.scenarios?.map(c=>({...c,ref:c.id,test:true}))||[]
+    const people=new Map(users.map(u=>[u.id,u]))
+    const identity=u=>u?'<strong>'+esc(u.name||'Unnamed')+'</strong><br>'+esc(u.phone||'—')+'<br>'+esc(u.id):'Unlinked'
+    const date=t=>t?time(t)+' · '+new Date(t).toLocaleString('en-IN',{year:'numeric',timeZone:'Asia/Kolkata'}):'—'
+    const byJob=new Map(jobs.map(j=>[j.id,j]))
+    const recent=new Map()
+    for(const e of history)if(!recent.has(e.id))recent.set(e.id,e)
+    const counts=new Map()
+    for(const r of log)counts.set(r.user,(counts.get(r.user)||0)+1)
+    if(page==='Registered'){
+      title='Registered citizens · '+users.length
+      html=table(['Citizen / phone / reference','Registered · IST','Profile','Sharing setting','Last position · IST','Requests'],users.map(u=>[
+        identity(u),date(u.created),tag(data.practice?'Practice':u.valid?'Registered':'Needs review'),
+        u.sharing==null?'—':u.sharing?'On':'Off',date(u.last),counts.has(u.id)?button('View log ('+counts.get(u.id)+')','citizenLog',u.id):'—']))
+      note='Search by name, phone or reference. Sharing reflects the saved setting. Request counts cover the loaded log.'
+    }else{
+      title='Emergency requests · '+log.length
+      html=table(['Citizen / phone / reference','Case','Requested · IST','Location request','Ambulance','Unit','Last dispatch event · IST','Details'],log.map(r=>{
+        const j=byJob.get(r.id),e=recent.get(r.id)
+        const state=j?.state||e?.state||(records.some(p=>p.id===r.id)?'Awaiting offer':'No dispatch record')
+        const status=$('caseStatus').value.toLowerCase()
+        if(status&&![state,r.state].some(v=>v.toLowerCase()===status))return null
+        return [identity(people.get(r.user)),esc(r.ref)+(r.test?'<br>'+tag('Test'):''),date(r.at),tag(r.state)+(r.uploaded?'<br>'+date(r.uploaded):''),
+          tag(state),esc(j?j.unit:e?.unit),date(e?.at),button('Trace','trace',r.ref)]
+      }).filter(Boolean))
+      note='Latest 500 request records. Trace opens the case timeline. Dispatch history is limited to retained trips and events.'
+    }
+    if(!data.test&&!data.requestsLog)html=empty('Citizen data unavailable','Waiting for the updated admin service.')
+    else if(!data.test&&!data.loaded?.includes(page==='Registered'?'users':'app_triggers'))html=empty('Waiting for Firebase','This list is unavailable until the feed connects.')
   }else if(page==='Dispatch'){
     title='Dispatch history'
     html=(data.test?'<div class="card">'+button('Create test pickup','demo')+'</div>':'')+table(['Time','Job','Unit','State'],history.map(e=>[time(e.at),esc(e.id),esc(e.unit),tag(e.state)]))
@@ -287,7 +316,7 @@ function render(){
     if(data.test)html=serviceTable()
     note='App activity shows the last recorded event. Phone connectivity is checked separately.'
   }
-  if(data.practice&&['Activity','Citizens'].includes(page))note='Practice records only. All times are in India Standard Time.'
+  if(data.practice&&['Activity','Registered','Request Log'].includes(page))note='Practice records only. All times are in India Standard Time.'
   $('title').textContent=title;$('content').innerHTML=html;$('note').textContent=note
 }
 async function post(url,b){
@@ -298,15 +327,20 @@ async function post(url,b){
 async function load(){
   if(busy)return
   busy=true
-  try{data=await post('/status',{});render()}
+  try{
+    const citizens=section(page)==='Citizen Data'
+    const next=await post('/status',citizens?{citizens:true}:{})
+    if(citizens!==(section(page)==='Citizen Data')){queueMicrotask(load);return}
+    data=next;render()
+  }
   catch(e){$('warning').textContent=e.message;$('sync').textContent='Disconnected';$('sync').classList.add('lost');data=null;$('workspace').hidden=true;$('metrics').hidden=true;$('details').hidden=true;$('overview').hidden=true;map.closePopup();markers.clearLayers();map._ersSignature=null;points=[];for(const i of ['practice','backend','cards','metrics','content','roster','serviceStatus','fleetSummary','recentCall'])$(i).replaceChildren()}
   finally{busy=false}
 }
 $('lock').onclick=()=>{sessionStorage.removeItem('ersKey');location.reload()}
 $('refresh').onclick=load
 function filterChanged(){$('content').scrollTop=0;render()}
-$('search').oninput=filterChanged;$('kind').onchange=filterChanged
-$('clearFilter').onclick=()=>{$('kind').value='';$('search').value='';filterChanged()}
+$('caseStatus').onchange=filterChanged;$('search').oninput=filterChanged;$('kind').onchange=filterChanged
+$('clearFilter').onclick=()=>{$('caseStatus').value='';$('kind').value='';$('search').value='';filterChanged()}
 function dialog(title,msg,pair=false,code=''){
   const d=document.querySelector('dialog')
   $('dialogTitle').textContent=title;$('message').textContent=msg;$('unit').hidden=!pair;$('unit').value=''
@@ -322,8 +356,10 @@ document.addEventListener('click',async e=>{
   if(!b||!data)return
   const {page:p,action,id}=b.dataset
   if(p){
+    const previous=section(page)
     page=groups[p]?.length?views(p)[0]:p
-    $('search').value='';$('kind').value='';filterChanged();window.scrollTo(0,0);return
+    if(previous!==section(page)&&section(page)==='Citizen Data')load()
+    $('caseStatus').value='';$('search').value='';$('kind').value='';filterChanged();window.scrollTo(0,0);return
   }
   if(!action)return
   if(action==='unitPin'){
@@ -333,6 +369,9 @@ document.addEventListener('click',async e=>{
       map.setView([unit.lat,unit.lng],16,{animate:false});$('geo').scrollIntoView({block:'nearest'})
     }
     return
+  }
+  if(action==='citizenLog'){
+    page='Request Log';$('search').value=id;filterChanged();window.scrollTo(0,0);return
   }
   if(action==='unitHistory'){
     page='Activity';$('kind').value='Dispatch';$('search').value=id;filterChanged();window.scrollTo(0,0)

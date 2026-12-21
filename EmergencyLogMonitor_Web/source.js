@@ -9,13 +9,21 @@ const ms=value=>{
 }
 const stamp=row=>ms(row.timestamp)||ms(row.time)||ms(row.created_at)||ms(row.paired_at)||row.created||null
 const reference=id=>hash('incoming_calls/'+id)
-const limits={users:500,incoming_calls:250,app_triggers:500,locations:500,private_locations:500,gateway_devices:100,connection_tests:100}
-function project(rows,now){
+const limits={users:null,incoming_calls:250,app_triggers:500,locations:500,private_locations:500,gateway_devices:100,connection_tests:100}
+function project(rows,now,citizens=false){
+  const requestsLog=[]
+  const profiles=new Map()
   const events=[],locations=[],records=[],calls=new Map(),byUser=new Map()
   const event=(at,kind,label,ref,state)=>events.push({at,kind,label,ref,state})
   const users=(rows.users||[]).map(u=>{
     const valid=u.user_id===u.id&&u.device_token===u.id&&!!u.phone
     const user={id:short(u.id),created:stamp(u),last:ms(u.last_location?.time),valid}
+    if(citizens){
+      user.name=typeof u.name==='string'?u.name.trim().slice(0,150):''
+      user.phone=typeof u.phone==='string'?u.phone.slice(0,32):''
+      user.sharing=typeof u.location_sharing==='boolean'?u.location_sharing:null
+      if(valid)profiles.set(u.id,user.id)
+    }
     if(valid)byUser.set(u.id,u)
     event(user.created,'Citizen',valid?'Profile registered':'Incomplete user record',user.id,valid?'Registered':'Review')
     return user
@@ -40,6 +48,13 @@ function project(rows,now){
     const test=!!(r.test||r.paired_test||c?.test||c?.paired_test)
     requests.set(r.id,{ref,test})
     event(at,'Request','Location request',ref,completed?'Completed':pending&&at&&now-at>=120000?'Expired':r.status||'Unknown')
+    if(citizens&&r.action==='SEND_LOCATION'){
+      const fix=u&&(privateByTrigger.get(u.id+'|'+r.id)||u.last_location)
+      const uploaded=fix&&fix.trigger_id===r.id&&point(fix)?ms(fix.time):null
+      requestsLog.push({ref,id:ref+'-'+r.id.slice(0,8),user:profiles.get(r.device_token)||null,
+        at,received:c?stamp(c):null,test,uploaded,
+        state:completed?(uploaded?'Location received':'Request completed'):pending?(at&&now-at>=120000?'Expired':'Pending'):String(r.status||'Unknown').slice(0,40)})
+    }
     if(!c||!u||test||c.outcome!=='trigger_created'||!completed||r.action!=='SEND_LOCATION')continue
     const received=ms(c.created)||stamp(c)
     if(!received||!at||at<received||now-received>=120000)continue
@@ -64,7 +79,7 @@ function project(rows,now){
     const docs=rows[name]||[]
     return {name,count:docs.length,limit,latest:Math.max(0,...docs.map(stamp))}
   })
-  return {users,records,locations:locations.sort((a,b)=>b.time-a.time),events:events.sort((a,b)=>b.at-a.at),datasets}
+  return {...(citizens?{requestsLog:requestsLog.sort((a,b)=>b.at-a.at)}:{}),users,records,locations:locations.sort((a,b)=>b.time-a.time),events:events.sort((a,b)=>b.at-a.at),datasets}
 }
 function source(test,hostedDb=null,listenerReady=null){
   const state={users:[],records:[],events:[],db:false,connected:false,monitor:false,checked:0}
@@ -86,7 +101,8 @@ function source(test,hostedDb=null,listenerReady=null){
         const base=name==='private_locations'?db.collectionGroup(name):db.collection(name)
         // User records can predate created_at. An ordered query omits these.
         const query=['incoming_calls','app_triggers','locations'].includes(name)?base.orderBy('timestamp','desc'):base
-        query.limit(limit).onSnapshot(s=>{
+        const subscription=limit?query.limit(limit):query
+        subscription.onSnapshot(s=>{
           rows[name]=s.docs.filter(d=>name!=='private_locations'||/^users\/[^/]+\/private_locations\/[^/]+$/.test(d.ref.path))
             .map(d=>({...d.data(),id:d.id,owner:d.ref.parent.parent?.id,created:ms(d.createTime),updated:ms(d.updateTime)}))
           ready.add(name);problems.delete(name);state.changed=Date.now()
@@ -115,7 +131,7 @@ function source(test,hostedDb=null,listenerReady=null){
     setTimeout(refresh,10000)
   }
   if(!listenerReady)refresh()
-  return ()=>{
+  return (citizens=false)=>{
     const now=Date.now()
     const db=!!state.checked&&Math.abs(now-state.checked)<45000
     if(listenerReady){
@@ -123,7 +139,7 @@ function source(test,hostedDb=null,listenerReady=null){
       state.monitorAt=state.monitor?state.checked:null
     }
     const feed=required.every(k=>ready.has(k))&&db
-    const result=project(rows,now)
+    const result=project(rows,now,citizens)
     // Monitor availability and historical reads are independent. Stale data cannot create work.
     const connected=state.connected&&state.monitor&&!!state.monitorAt&&Math.abs(now-state.monitorAt)<30000
     if(!feed||!connected)result.records=[]

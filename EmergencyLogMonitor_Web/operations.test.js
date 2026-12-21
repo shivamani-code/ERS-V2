@@ -110,13 +110,13 @@ test('regular UI traces a linked case from the source to one driver using synthe
   const port=27319,key=D.secret(),t=Date.now()
   const id=D.hash('incoming_calls/example')
   const rows={
-    users:[{id:'u',device_token:'u',user_id:'u',phone:'private-profile'}],
+    users:[{id:'u',device_token:'u',user_id:'u',name:'Test <Citizen>',phone:'private-profile'}],
     incoming_calls:[{id:'example',created:t-3000,timestamp:t-3000,outcome:'trigger_created',processed_at:t-1500},
       {id:'example-test',test:true,created:t-10000,timestamp:t-10000,outcome:'test_received'}],
     app_triggers:[{id,timestamp:t-2000,action:'SEND_LOCATION',device_token:'u',status:'completed'}],
     private_locations:[{id:'location',owner:'u',trigger_id:id,time:t,lat:17.385,lng:78.4867}]
   }
-  const source=()=>({...project(rows,Date.now()),loaded:Object.keys(rows),db:true,connected:true,monitor:true,feed:true})
+  const source=citizens=>({...project(rows,Date.now(),citizens),loaded:Object.keys(rows),db:true,connected:true,monitor:true,feed:true})
   const close=require('./operations').create({test:false,port,root,key,source})
   ctx.after(()=>{close();fs.rmSync(root,{recursive:true,force:true})})
   const browser=await chromium.launch()
@@ -133,7 +133,7 @@ test('regular UI traces a linked case from the source to one driver using synthe
   await a.addInitScript(k=>sessionStorage.setItem('ersKey',k),key)
   await a.goto(host(a))
   await a.locator('#emergency').getByText('Latest incoming call').waitFor()
-  assert.deepEqual(await a.locator('nav button').allTextContents(),['Overview','Dispatch','Fleet','Records','System'])
+  assert.deepEqual(await a.locator('nav button').allTextContents(),['Overview','Dispatch','Fleet','Citizen Data','Records','System'])
   assert.deepEqual(await a.locator('#serviceStatus b').allTextContents(),['Apps','Firebase','Backend'])
   assert.ok((await a.locator('#serviceStatus').innerText()).includes('Listening'))
   assert.ok(await a.locator('#ambulances').isVisible())
@@ -208,6 +208,18 @@ test('regular UI traces a linked case from the source to one driver using synthe
   await a.setViewportSize({width:360,height:800})
   assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await a.setViewportSize({width:1280,height:810})
+  await click(a,'Citizen Data')
+  await a.locator('#content').getByText('Test <Citizen>',{exact:true}).waitFor()
+  assert.match(await a.innerText('#content'),/private-profile/)
+  await click(a,'View log (1)')
+  await a.locator('#content').getByText('Location received',{exact:true}).waitFor()
+  assert.match(await a.innerText('#content'),/completed/i)
+  await a.selectOption('#caseStatus','Pending')
+  assert.match(await a.innerText('#content'),/No records/)
+  await a.selectOption('#caseStatus','Completed')
+  assert.match(await a.innerText('#content'),/private-profile/)
+  await click(a,'Trace')
+  assert.doesNotMatch(await a.innerText('#content'),/private-profile/)
   await click(a,'Records');await a.locator('#content tr').filter({hasText:'Incoming call'}).getByRole('button',{name:'Trace'}).click()
   await a.waitForSelector('#kind')
   const timeline=(await a.innerText('#content')).toLowerCase()
@@ -245,6 +257,21 @@ test('admin and actual driver pages complete a simulated trip over isolated HTTP
   await click(d,'Accept request');await click(d,'Mark arrived');await click(d,'Complete trip');await click(d,'Confirm completion')
   await d.getByText('Ready for calls').waitFor()
   await click(a,'Refresh');await a.locator('#content').getByText('completed',{exact:true}).waitFor()
-  for(const name of ['Records','Citizens','Activity','System','Database','Services','Overview'])await click(a,name)
+  for(const name of ['Citizen Data','Registered','Request Log','Records','Activity','System','Database','Services','Overview'])await click(a,name)
   assert.deepEqual(errors,[])
+})
+
+test('citizen details stay opt-in and historical requests retain their location outcome',()=>{
+  const t=1700000000000
+  const rows={users:[{id:'device-42',user_id:'device-42',device_token:'device-42',name:'Sample Citizen',phone:'5550000',location_sharing:false}],
+    app_triggers:['pending','completed','denied'].map((status,i)=>({id:'request-'+i,action:'SEND_LOCATION',device_token:'device-42',timestamp:t-200000+i,status,test:i===2}))}
+  assert.doesNotMatch(JSON.stringify(project(rows,t)),/Sample Citizen|5550000|device-42|requestsLog/)
+  const view=project(rows,t,true)
+  assert.equal(view.users[0].name,'Sample Citizen')
+  assert.equal(view.users[0].sharing,false)
+  assert.deepEqual(view.requestsLog.map(r=>r.state),['denied','Request completed','Expired'])
+  assert.ok(view.requestsLog[0].test)
+  assert.ok(view.requestsLog.every(r=>r.user===view.users[0].id))
+  assert.equal(view.records.length,0)
+  assert.doesNotMatch(JSON.stringify(view),/device-42/)
 })

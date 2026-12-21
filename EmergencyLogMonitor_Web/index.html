@@ -47,6 +47,11 @@
   <article id="details" hidden>
     <div class="bar"><div><h2 id="title">Activity</h2><p id="note"></p></div>
       <div class="right">
+        <select id="caseStatus" aria-label="Request or trip status" hidden>
+          <option value="">All statuses</option>
+          <optgroup label="Location"><option>Pending</option><option>Expired</option><option>Location received</option><option>Request completed</option><option>Denied</option><option>Failed</option></optgroup>
+          <optgroup label="Ambulance"><option>Awaiting offer</option><option>Waiting</option><option>Review</option><option>Offered</option><option>Accepted</option><option>Arrived</option><option>Completed</option><option>Cancelled</option><option>No dispatch record</option></optgroup>
+        </select>
         <select id="kind" aria-label="Event source" hidden><option value="">All events</option><option>Gateway</option><option>Call</option><option>Request</option><option>Upload</option><option>Citizen</option><option>Dispatch</option><option>Device</option><option>Diagnostic</option></select>
         <input type="search" id="search" placeholder="Filter records" aria-label="Filter records">
         <button id="clearFilter" hidden>Clear filter</button>
