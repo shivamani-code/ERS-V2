@@ -70,34 +70,87 @@ class CloudDesk(private val a: MainActivity) : DefaultLifecycleObserver {
         prefs.registerOnSharedPreferenceChangeListener(changes)
         login()
     }
+    private fun signOut() {
+        allowed = false
+        registration?.remove()
+        registration = null
+        deactivate()
+        prefs.edit().remove("delivery").apply()
+        auth.signOut()
+        login()
+    }
+
     private fun login() {
-        val uid = auth.currentUser?.uid
-        if (uid != null) { checkGateway(uid); return }
-        auth.signInAnonymously().addOnCompleteListener {
-            if (a.isFinishing || a.isDestroyed) return@addOnCompleteListener
-            if (it.isSuccessful) checkGateway(requireNotNull(auth.uid))
-            else { reset("Could not sign in to ERS Firebase"); button("Retry") { login() } }
+        val user = auth.currentUser
+        if (user != null && !user.isAnonymous) {
+            reset("Checking gateway access…")
+            checkGateway(user.uid)
+            return
+        }
+        if (user != null) {
+            deactivate()
+            auth.signOut()
+        }
+        reset("Sign in to ERS Relay")
+        root.removeAllViews()
+        root.visibility = android.view.View.VISIBLE
+        fun field(title: String, type: Int) = android.widget.EditText(a).apply {
+            hint = title
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or type
+            isSingleLine = true
+            isSaveEnabled = false
+            setTextColor(android.graphics.Color.parseColor("#12233A"))
+            setHintTextColor(android.graphics.Color.parseColor("#536586"))
+            root.addView(this)
+        }
+        val email = field("Work email", android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val password = field("Password", android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        password.transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
+        val submit = a.layoutInflater.inflate(R.layout.relay_action, root, false) as Button
+        root.addView(submit)
+        submit.text = "Sign in"
+        submit.setOnClickListener {
+            val address = email.text.toString().trim()
+            val secret = password.text.toString()
+            if (address.isEmpty() || secret.isEmpty()) {
+                state.text = "Enter your email and password"
+                return@setOnClickListener
+            }
+            submit.isEnabled = false
+            state.text = "Signing in…"
+            password.text.clear()
+            auth.signInWithEmailAndPassword(address, secret).addOnCompleteListener(a) { result ->
+                if (a.isFinishing || a.isDestroyed) return@addOnCompleteListener
+                submit.isEnabled = true
+                if (result.isSuccessful) login()
+                else state.text = when (result.exception) {
+                    is com.google.firebase.FirebaseNetworkException -> "Offline. Check your connection."
+                    is com.google.firebase.FirebaseTooManyRequestsException -> "Too many attempts. Try again later."
+                    else -> "Sign-in failed. Check your email and password."
+                }
+            }
         }
     }
+
     private fun checkGateway(uid:String) {
         registration?.remove()
         registration = db.collection("gateway_devices").document(uid)
             .addSnapshotListener(MetadataChanges.INCLUDE) { doc, err ->
-                if (a.isDestroyed || a.isFinishing) return@addSnapshotListener
+                if (a.isDestroyed || a.isFinishing || auth.uid != uid) return@addSnapshotListener
                 if (err != null) {
                     allowed = false
                     deactivate()
                     reset("Gateway authorization unavailable")
                     button("Retry") { login() }
+                    button("Sign out") { signOut() }
                     return@addSnapshotListener
                 }
                 if (doc == null || doc.metadata.isFromCache) return@addSnapshotListener
                 allowed = doc.getBoolean("enabled") == true
                 if (!allowed) {
                     deactivate()
-                    reset("Pair this device with the ERS backend")
-                    label("Device ID: " + uid)
-                    label("Waiting for administrator approval")
+                    reset("This account has no Gateway access")
+                    button("Sign out") { signOut() }
                 } else render()
             }
     }
@@ -142,12 +195,13 @@ class CloudDesk(private val a: MainActivity) : DefaultLifecycleObserver {
                 }.show()
         }
         stop.setOnClickListener { deactivate(); report(a,"Monitoring stopped"); render() }
-        label("ERS Firebase • Authorized gateway")
+        label("Signed in • " + auth.currentUser?.email.orEmpty())
         if (!hasContacts()) {
             label("Android excludes calls from saved contacts. Optional access lets Android screen these calls. ERS does not read your address book.")
             button("Include saved callers") { contacts.launch(Manifest.permission.READ_CONTACTS) }
         } else label("Screening includes saved callers")
         label(prefs.getString("delivery", "No calls submitted yet").orEmpty())
+        button("Sign out") { signOut() }
         button("Send test call event") {
             report(a,"Test queued for delivery…")
             enqueueGatewayEvent(a,uid,System.currentTimeMillis(),"+14155550192",true)

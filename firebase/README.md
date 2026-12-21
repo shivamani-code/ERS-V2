@@ -1,6 +1,6 @@
 # Firebase setup
 
-The cloud builds use project `emergency-response-11a1c`, the default Firestore database and Firebase Anonymous Authentication. The source includes [the rules](firestore.rules) and [index definitions](firestore.indexes.json). The project used default single-field indexing and no custom composite indexes when checked. Anonymous sign-in is required by both clients. Verify the provider in the Firebase console before a cloud test.
+The cloud builds use project `emergency-response-11a1c`, the default Firestore database and Firebase Authentication. The source includes [the rules](firestore.rules) and [index definitions](firestore.indexes.json). The project used default single-field indexing and no custom composite indexes when checked. Care uses anonymous sign-in and Relay v7 uses email/password. Verify both providers in the Firebase console before a cloud test.
 
 ## Android client files
 
@@ -27,7 +27,7 @@ Use an authorized identity with access appropriate to each service. Operations r
 
 ## Gateway approval
 
-The Gateway signs in anonymously and displays a device ID while awaiting approval. An authorized administrator must verify the device and its exact UID independently before setting the boolean `enabled` to true in `gateway_devices/{uid}`. To revoke access set it to false. Never approve an unknown device. A new installation may produce a new UID.
+Enable Firebase Email/Password alongside Anonymous authentication for Care. Provision an operator account in Firebase Authentication. Verify its UID and set the boolean enabled to true in gateway_devices/{uid} with administrator access. Set it to false to revoke access. Relay v7 uses that account across installations. Older approved anonymous devices remain supported. Keep passwords out of source control.
 
 ## Firestore records
 
@@ -41,7 +41,7 @@ The Gateway signs in anonymously and displays a device ID while awaiting approva
 | `app_triggers/{id}` | Scoped pending request and completion |
 | `locations`, `connection_tests` | Legacy history read by operations |
 
-Dispatch stores pairing and trip state in local SQLite. A marked Gateway test event cannot initiate a pickup. The admin panel limits loaded history. See [operations](../EmergencyLogMonitor_Web/README.md) for retention and limits.
+Local dispatch uses SQLite. The hosted service persists fleet state in Firestore when configured. A marked Gateway test event cannot initiate a pickup. The admin panel limits loaded history. See [operations](../EmergencyLogMonitor_Web/README.md) for retention and limits.
 
 ## Emulator checks
 

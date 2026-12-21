@@ -40,12 +40,15 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/users/$(uid)).data.last_location == request.resource.data;
       }
     }
+    function relayAccount() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password';
+    }
     match /gateway_devices/{uid} {
-      allow get: if owner(uid);
+      allow get: if owner(uid) || (relayAccount() && request.auth.uid == uid);
     }
     match /incoming_calls/{id} {
       function gateway() {
-        return signed() && get(/databases/$(database)/documents/gateway_devices/$(request.auth.uid)).data.enabled == true;
+        return (signed() || relayAccount()) && get(/databases/$(database)/documents/gateway_devices/$(request.auth.uid)).data.enabled == true;
       }
       function validCall(d) {
         return d.keys().hasOnly(['event_id','gateway_uid','caller_number','timestamp','occurred_at','test'])

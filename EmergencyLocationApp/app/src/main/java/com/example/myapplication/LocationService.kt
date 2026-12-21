@@ -28,10 +28,10 @@ class LocationService : Service() {
     private val prefs by lazy { PrefsHelper(this) }
     private var listener: ListenerRegistration? = null
     private var cancel: CancellationTokenSource? = null
-    private var sessionStart = 0L
-    private var closing = false
+    private lateinit var requests: RequestQueue
+    @Volatile private var closing = false
     private var busy = false
-    private var lastTrigger: String? = null
+    private val scheduler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private fun notification(message: String): Notification {
         val stop = PendingIntent.getService(this, 1, Intent(this, LocationService::class.java).setAction(STOP),
@@ -63,7 +63,7 @@ class LocationService : Service() {
         }
         when (action) {
             AUTO -> if (listener == null) {
-                sessionStart = System.currentTimeMillis()
+                requests = RequestQueue(System.currentTimeMillis())
                 automatic.value = true
                 status.value = "Connecting to ERS requests"
                 listen()
@@ -87,17 +87,23 @@ class LocationService : Service() {
                     return@addSnapshotListener
                 }
                 if (snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites()) {
+                    if (snapshot.metadata.isFromCache) requests.replace(emptyMap())
                     status.value = "Waiting for a server connection"
                     return@addSnapshotListener
                 }
-                if (busy) return@addSnapshotListener
-                waiting()
-                val now = System.currentTimeMillis()
-                snapshot.documents.firstOrNull { doc ->
-                    val time = doc.getTimestamp("timestamp")?.toDate()?.time ?: 0L
-                    doc.id != lastTrigger && time >= sessionStart && now - time in 0L..100000L
-                }?.let { lastTrigger = it.id; acquire(it.id) }
+                requests.replace(snapshot.documents.associate { doc ->
+                    doc.id to (doc.getTimestamp("timestamp")?.toDate()?.time ?: 0L)
+                })
+                if (!busy) {
+                    waiting()
+                    drain()
+                }
             }
+    }
+
+    private fun drain() {
+        if (closing || busy || listener == null || !prefs.hasSession()) return
+        requests.take(System.currentTimeMillis())?.let { acquire(it) }
     }
 
     private fun waiting() {
@@ -122,6 +128,9 @@ class LocationService : Service() {
                     if (closing) return@addOnCompleteListener
                     val fix = if (task.isSuccessful) task.result else null
                     if (fix == null || !fix.hasAccuracy() || SystemClock.elapsedRealtimeNanos() - fix.elapsedRealtimeNanos > 30000000000L) {
+                        if (trigger != null && requests.retryGps(trigger, System.currentTimeMillis())) {
+                            scheduler.postDelayed({ drain() }, 3100L)
+                        }
                         finishRequest("GPS unavailable. Turn on location and retry.")
                         return@addOnCompleteListener
                     }
@@ -142,10 +151,12 @@ class LocationService : Service() {
         busy = false
         if (listener == null) close() else waiting()
         status.value = message
+        drain()
     }
 
     private fun close() {
         closing = true
+        scheduler.removeCallbacksAndMessages(null)
         listener?.remove()
         listener = null
         cancel?.cancel()

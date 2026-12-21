@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.myapplication2"
         minSdk = 29
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.1.6"
+        versionCode = 7
+        versionName = "1.1.7"
     }
 
     buildTypes {

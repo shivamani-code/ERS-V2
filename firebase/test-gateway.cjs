@@ -62,6 +62,32 @@ async function run() {
   assert.equal((await share(true)).status,200);
   assert.equal((await share(true)).status,403);
   assert.equal((await commit([{update:{name:db+"/locations/public",fields:{}}}])).status,403);
+  const getDoc=(path,token)=>fetch(api+path,{headers:{Authorization:"Bearer "+token}});
+  const creds={email:"operator@example.test",password:require("node:crypto").randomUUID(),returnSecureToken:true};
+  assert.equal((await post(account+"signUp?key=demo",creds)).status,200);
+  const login=await post(account+"signInWithPassword?key=demo",creds);
+  assert.equal(login.status,200);
+  const {localId:relay,idToken:jwt}=await login.json();
+  const role=db+"/gateway_devices/"+relay;
+  const grant=(token,enabled)=>commit([{update:{name:role,fields:{enabled:{booleanValue:enabled}}}}],token);
+  const send=(operator=relay)=>{
+    const event=require("node:crypto").randomUUID();
+    return commit([{update:{name:db+"/incoming_calls/"+operator+"_"+event,fields:{
+      gateway_uid:{stringValue:operator},event_id:{stringValue:event},test:{booleanValue:true},
+      caller_number:{stringValue:"+14155550192"},occurred_at:{timestampValue:new Date().toISOString()}}},
+      updateTransforms:[serverTime("timestamp")]}],jwt);
+  };
+  assert.equal((await grant(jwt,true)).status,403);
+  assert.equal((await send()).status,403);
+  assert.equal((await grant("owner",true)).status,200);
+  assert.equal((await getDoc("/gateway_devices/"+relay,jwt)).status,200);
+  assert.equal((await getDoc("/gateway_devices/"+uid,jwt)).status,403);
+  assert.equal((await getDoc("/users/"+uid,jwt)).status,403);
+  assert.equal((await send(uid)).status,403);
+  assert.equal((await send()).status,200);
+  assert.equal((await grant("owner",false)).status,200);
+  assert.equal((await send()).status,403);
+  console.log("PASS password login, role, isolation, submission and revocation");
   const eventId=require("node:crypto").randomUUID();
   const path="/incoming_calls/"+uid+"_"+eventId;
   const submit=(token,age=0,extra={})=>commit([{update:{name:db+path,fields:{
@@ -69,7 +95,7 @@ async function run() {
     occurred_at:{timestampValue:new Date(Date.now()-age).toISOString()},test:{booleanValue:true},...extra}},
     updateTransforms:[serverTime("timestamp")]}],token);
   const enable=token=>commit([{update:{name:db+"/gateway_devices/"+uid,fields:{enabled:{booleanValue:true}}}}],token);
-  const getDoc=(path,token)=>fetch(api+path,{headers:{Authorization:"Bearer "+token}});
+
   assert.equal((await getDoc("/gateway_devices/"+uid,idToken)).status,404);
   assert.equal((await enable(idToken)).status,403);
   assert.equal((await submit(idToken)).status,403);

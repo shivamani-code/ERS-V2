@@ -6,8 +6,8 @@ Emergency Response System for a supervised pilot. The three Android clients work
 
 | Signed debug APK | Android | Package | Role |
 | --- | --- | --- | --- |
-| [ERS Care v5](apks/ERS-Care-v5.apk) | 7+ | `com.example.myapplication.classic` | Register, share manually or opt in to automatic location requests |
-| [ERS Relay v6](apks/ERS-Relay-v6.apk) | 10+ | `com.example.myapplication2.startupcheck` | Send incoming call events from an approved phone |
+| [ERS Care v6](apks/ERS-Care-v6.apk) | 7+ | `com.example.myapplication.classic` | Register, share manually or opt in to automatic location requests |
+| [ERS Relay v7](apks/ERS-Relay-v7.apk) | 10+ | `com.example.myapplication2.startupcheck` | Sign in with an authorized Gateway account and submit incoming call events |
 | [ERS Drive v5](apks/ERS-Drive-v5.apk) | 8+ | `org.ers.driver.test` | Pair, go online, review offers, navigate, arrive and complete |
 
 [APK folder](apks/) · [SHA-256 checksums](apks/SHA256SUMS.txt)

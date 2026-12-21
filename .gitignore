@@ -18,8 +18,8 @@ local.properties
 *.pem
 *.aab
 *.apk
-!/apks/ERS-Care-v5.apk
-!/apks/ERS-Relay-v6.apk
+!/apks/ERS-Care-v6.apk
+!/apks/ERS-Relay-v7.apk
 !/apks/ERS-Drive-v5.apk
 *serviceAccount*.json
 *service-account*.json
