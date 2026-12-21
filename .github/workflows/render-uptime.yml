@@ -1,0 +1,24 @@
+name: Render uptime check
+
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/render-uptime.yml'
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Render readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          response=$(curl --fail --silent --show-error --max-time 90 https://ers-v2-dispatch.onrender.com/healthz)
+          jq -e '.ok == true and .configured == true' <<< "$response" > /dev/null
+          echo 'Render readiness check passed.'
